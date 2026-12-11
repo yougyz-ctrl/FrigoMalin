@@ -30,7 +30,10 @@ class FakeDocument extends EventTarget {
 }
 
 /** Faux BarcodeDetector : chaque appel à detect() consomme une image de `frames`. */
-function fakeDetectorClass(frames: DetectedBarcode[][], formats: string[] = ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'qr_code']) {
+function fakeDetectorClass(
+  frames: DetectedBarcode[][],
+  formats: string[] = ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'qr_code'],
+) {
   const detect = vi.fn(async (_video: FakeVideo): Promise<DetectedBarcode[]> => frames.shift() ?? [])
   class FakeDetector {
     static getSupportedFormats = vi.fn(async () => formats)
@@ -59,12 +62,14 @@ function manualFrames() {
 
 const settle = () => new Promise<void>((resolve) => setTimeout(resolve, 0))
 
-function setup(options: {
-  frames?: DetectedBarcode[][]
-  formats?: string[]
-  getUserMedia?: () => Promise<FakeStream>
-  withDetector?: boolean
-} = {}) {
+function setup(
+  options: {
+    frames?: DetectedBarcode[][]
+    formats?: string[]
+    getUserMedia?: () => Promise<FakeStream>
+    withDetector?: boolean
+  } = {},
+) {
   const { stream, tracks } = fakeStream()
   const { FakeDetector, detect } = fakeDetectorClass(options.frames ?? [], options.formats)
   const getUserMedia = vi.fn(options.getUserMedia ?? (async () => stream))
@@ -109,12 +114,20 @@ describe('createNativeScanner : prise en charge (ADR-0007 §3)', () => {
 
 describe('createNativeScanner : erreurs de getUserMedia', () => {
   it('NotAllowedError → refuse', async () => {
-    const { scanner } = setup({ getUserMedia: async () => { throw new DOMException('refus', 'NotAllowedError') } })
+    const { scanner } = setup({
+      getUserMedia: async () => {
+        throw new DOMException('refus', 'NotAllowedError')
+      },
+    })
     expect(await scanner.scan(fakeVideo(), new AbortController().signal)).toEqual({ kind: 'refuse' })
   })
 
   it.each(['NotFoundError', 'NotReadableError', 'OverconstrainedError'])('%s → camera-indisponible', async (name) => {
-    const { scanner } = setup({ getUserMedia: async () => { throw new DOMException('caméra', name) } })
+    const { scanner } = setup({
+      getUserMedia: async () => {
+        throw new DOMException('caméra', name)
+      },
+    })
     expect(await scanner.scan(fakeVideo(), new AbortController().signal)).toEqual({ kind: 'camera-indisponible' })
   })
 })
@@ -213,7 +226,9 @@ describe('createNativeScanner : arrêt du flux (ADR-0007 §5)', () => {
     const first = fakeStream()
     const second = fakeStream()
     let grantFirst: (stream: FakeStream) => void = () => {}
-    const pendingFirst = new Promise<FakeStream>((resolve) => { grantFirst = resolve })
+    const pendingFirst = new Promise<FakeStream>((resolve) => {
+      grantFirst = resolve
+    })
     const streams = [() => pendingFirst, async () => second.stream]
     const { scanner, frames } = setup({
       frames: [[ean13(VALID_EAN13)]],

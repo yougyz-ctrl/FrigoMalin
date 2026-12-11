@@ -21,9 +21,7 @@ function labels(html: string): string[] {
 
 describe('LocationFilter', () => {
   it('groupe nommé, sous sa classe racine', () => {
-    expect(render(undefined)).toMatch(
-      /^<fieldset class="location-filter" aria-label="Filtrer par emplacement">/,
-    )
+    expect(render(undefined)).toMatch(/^<fieldset class="location-filter" aria-label="Filtrer par emplacement">/)
   })
 
   it('Tous puis les emplacements dans l’ordre de STORAGE_LOCATIONS, libellés de LOCATION_DISPLAY', () => {
@@ -36,7 +34,9 @@ describe('LocationFilter', () => {
   it('aucun filtre → seul « Tous » est pressé', () => {
     const html = render(undefined)
     expect(html.match(/aria-pressed="true"/g)).toHaveLength(1)
-    expect(html).toMatch(/<button type="button" class="location-filter__chip" aria-pressed="true">[\s\S]*?Tous<\/button>/)
+    expect(html).toMatch(
+      /<button type="button" class="location-filter__chip" aria-pressed="true">[\s\S]*?Tous<\/button>/,
+    )
   })
 
   it.each(STORAGE_LOCATIONS)('filtre « %s » → seule sa puce est pressée', (location) => {

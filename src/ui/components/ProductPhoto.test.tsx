@@ -9,9 +9,7 @@ const BLOB_URL = 'blob:http://localhost/1234'
 
 describe('ProductPhoto', () => {
   it('avec src : une <img> de 56 px, chargement différé, alt reçu', () => {
-    const html = renderToStaticMarkup(
-      <ProductPhoto src={BLOB_URL} alt="Yaourt nature" location="frigo" />,
-    )
+    const html = renderToStaticMarkup(<ProductPhoto src={BLOB_URL} alt="Yaourt nature" location="frigo" />)
     expect(html).toMatch(/<img[^>]*alt="Yaourt nature"/)
     expect(html).toContain(`src="${BLOB_URL}"`)
     expect(html).toContain('width="56"')
@@ -35,17 +33,15 @@ describe('ProductPhoto', () => {
   })
 
   it('une icône de repli différente pour chaque emplacement', () => {
-    const icons = STORAGE_LOCATIONS.map((location) =>
-      renderToStaticMarkup(<ProductPhoto alt="" location={location} />).match(/<path d="([^"]+)"/)?.[1],
+    const icons = STORAGE_LOCATIONS.map(
+      (location) => renderToStaticMarkup(<ProductPhoto alt="" location={location} />).match(/<path d="([^"]+)"/)?.[1],
     )
     expect(icons.every((d) => d !== undefined)).toBe(true)
     expect(new Set(icons).size).toBe(STORAGE_LOCATIONS.length)
   })
 
   it('size="md" : data-size="md" et 72 px', () => {
-    const html = renderToStaticMarkup(
-      <ProductPhoto src={BLOB_URL} alt="Yaourt nature" location="frigo" size="md" />,
-    )
+    const html = renderToStaticMarkup(<ProductPhoto src={BLOB_URL} alt="Yaourt nature" location="frigo" size="md" />)
     expect(html).toContain('data-size="md"')
     expect(html).toContain('width="72"')
     expect(html).toContain('height="72"')

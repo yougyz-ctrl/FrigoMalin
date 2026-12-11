@@ -1,0 +1,114 @@
+/* Bandeaux dans le flux, avant l'en-tête (spec §5) : ni fixed ni sticky. */
+.banners {
+  display: grid;
+  gap: 8px;
+}
+
+.banners:not(:empty) {
+  margin-bottom: 8px;
+}
+
+.banner {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: 12px 16px;
+  border: 1px solid;
+  border-radius: var(--radius-md);
+  font-family: var(--font-sans);
+  color: var(--color-text);
+}
+
+.banner > svg {
+  flex: none;
+  width: var(--icon-md);
+  height: var(--icon-md);
+}
+
+.banner__body {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.banner__body p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.banner__title {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+}
+
+.banner__text {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.banner--offline {
+  background: var(--status-nodate-bg);
+  border-color: var(--color-border);
+}
+
+.banner--offline > svg {
+  color: var(--status-nodate-fg);
+}
+
+.banner--update {
+  background: var(--color-primary-soft);
+  border-color: var(--color-primary);
+}
+
+.banner--update > svg {
+  color: var(--color-primary);
+}
+
+.banner__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.banner__link,
+.btn {
+  min-height: var(--tap-min);
+  min-width: var(--tap-min);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+}
+
+.banner__link,
+.btn--text {
+  padding: 0 var(--space-2);
+  border: 0;
+  color: var(--color-primary);
+  background: none;
+  text-decoration: underline;
+}
+
+.btn--primary {
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-md);
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+}
+
+/* Désactivé : le fond reste plein (pas d'opacity, elle ferait chuter le contraste) ; le sens est dans le texte. */
+.btn:disabled {
+  cursor: default;
+}
+
+.banner :focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn--primary:hover:not(:disabled) {
+    background: var(--color-primary-hover);
+  }
+}

@@ -145,3 +145,60 @@ Mise en page web :
 2. Reporter les valeurs dans `src/ui/tokens.css`, sous forme de propriétés CSS personnalisées : couleurs, statuts, espacements, rayons, typographie. La police est la police système, car toute police distante est interdite.
 3. Vérifier le contraste des paires texte/fond par un test Vitest (≥ 4,5:1).
 4. Premier composant : `StatusBadge`, qui reçoit un `FreshnessStatus` (`src/domain/types.ts`) et affiche une icône SVG en ligne + un libellé. Il est testé avec `react-dom/server`, sans nouvelle dépendance.
+
+---
+
+## Étape 4 : PWA, bandeaux et icônes (M5, S5) : prompt validé le 11/12/2026
+
+Statut : validé le 11/12/2026 par l'humain, sans modification. Décisions : bandeau « Hors ligne » non fermable avec le lien « Saisir à la main » ; bandeau « Nouvelle version » fermable avec états « Mise à jour… » et échec ; bandeaux en haut, dans le flux ; icône : l'éclair de `public/favicon.svg` est GARDÉ, recoloré blanc sur #1B6B4A (une icône métier viendra plus tard). À envoyer avec le design system `assets/1199534880882043575` : un appel `generate_screen_from_text` par écran (mobile `MOBILE`, puis web `DESKTOP`), en partant de l'écran « Inventaire » déjà validé comme décor.
+
+Décisions de design à valider avec le prompt :
+- **Bandeau « Hors ligne » : non fermable tant que le réseau est coupé.** Il décrit un état, pas une alerte : il explique pourquoi le scan ne trouvera pas de produit. Le fermer ferait réapparaître la confusion que S5 doit lever. Il disparaît seul au retour du réseau. Il ne bloque rien et reste compact.
+- **Bandeau « Nouvelle version disponible » : fermable** (« Plus tard »). Il réapparaîtra au prochain lancement tant que la mise à jour n'est pas faite.
+- **Position : en haut, dans le flux de la page** (pas en surimpression), au-dessus de l'en-tête de l'écran. Ils poussent le contenu vers le bas et ne couvrent ni la barre d'onglets du bas (mobile) ni la barre latérale (web).
+- **Empilement** : « Hors ligne » en premier (en haut), « Nouvelle version » juste dessous, 8 px d'écart. Hauteur cumulée au pire cas à 360 px : environ 190 px, ce qui laisse plus de 350 px au contenu après l'en-tête et avant la barre d'onglets.
+- Les deux bandeaux sont **neutres ou verts, jamais rouges** ; sens porté par icône + texte.
+
+### Bloc écran : bandeaux (à ajouter au bloc commun + variante mobile, puis web)
+
+```text
+ÉCRAN « Inventaire » (onglet Inventaire actif, mêmes données que le prompt Inventaire), avec DEUX BANDEAUX en haut de page. Montre 3 versions côte à côte : (A) Hors ligne seul, (B) Nouvelle version seule, (C) les deux ensemble.
+
+POSITION ET EMPILEMENT : les bandeaux sont placés EN HAUT DE LA PAGE, DANS LE FLUX, au-dessus de l'en-tête « Inventaire ». Ce ne sont pas des fenêtres flottantes : ils poussent le contenu vers le bas. Ils ne couvrent jamais la barre d'onglets du bas ni le contenu. Quand les deux sont visibles : « Hors ligne » en haut, « Nouvelle version disponible » juste dessous, 8 px d'écart. Largeur pleine (mobile : 360 px avec marge 16 px ; web : colonne de contenu, à droite de la barre latérale, qui reste libre).
+
+BANDEAU 1 « Hors ligne » : fond #EEF0F2, bordure 1 px #767C7A, coins 12 px, padding 12 px 16 px. À gauche, icône wifi_off au trait 24 px, couleur #4A5560. Titre en gras 16 px, #1A1C1A : « Tu es hors ligne ». Texte 14 px, #4A5049, 2 lignes au plus : « Ton inventaire reste disponible. Le scan ne trouvera pas de produit : saisis-le à la main. » Lien-bouton texte vert #1B6B4A, hauteur 48 px : « Saisir à la main ». AUCUN bouton de fermeture : le bandeau disparaît tout seul au retour du réseau. Pas de rouge, pas d'icône d'alerte.
+
+BANDEAU 2 « Nouvelle version disponible » : fond #E6F4EC, bordure 1 px #1B6B4A, coins 12 px, padding 12 px 16 px. À gauche, icône system_update_alt au trait 24 px, #1B6B4A. Titre en gras 16 px, #1A1C1A : « Nouvelle version disponible ». Texte 14 px, #4A5049, 1 ligne : « Mets à jour pour profiter des dernières améliorations. » Deux boutons de 48 px de haut, côte à côte (à 360 px, sous le texte, sans défilement horizontal) : « Mettre à jour » (principal : fond #1B6B4A, texte #FFFFFF, recharge l'application) et « Plus tard » (secondaire : style texte vert #1B6B4A, ferme le bandeau). Un seul de ces boutons est principal.
+
+ÉTATS À MONTRER : (A) seul « Hors ligne » ; (B) seul « Nouvelle version » ; (C) les deux empilés, avec barre d'onglets visible et au moins 2 cartes aliment visibles dessous ; (D) bandeau « Nouvelle version » après un appui sur « Mettre à jour » : boutons désactivés et texte « Mise à jour… » avec icône sync ; si la mise à jour échoue : texte « Impossible de mettre à jour. Tes données sont intactes. », bouton « Réessayer ».
+Chaque bandeau a un rôle d'annonce polie (role="status"), sans prise de focus automatique. Focus clavier visible : anneau 2 px #1B6B4A, décalage 2 px.
+NE JAMAIS DESSINER : invite d'installation personnalisée (« Installer l'application »), notifications ou autorisation de notifications, compte, prix.
+```
+
+### Bloc écran : icônes de l'application
+
+Stitch ne sait pas livrer de PNG exacts ; ce prompt sert à valider l'aperçu visuel. Les fichiers (SVG puis PNG 192, 512 et maskable 512) seront produits par `dev-typescript` à partir de `public/favicon.svg`.
+
+```text
+ICÔNE D'APPLICATION « FrigoMalin », 3 variantes à montrer côte à côte sur fond #F7F8F6, avec leur légende en français. Silhouette de départ : l'éclair du fichier public/favicon.svg, réduit à une forme PLATE à un seul aplat (sans dégradé, sans flou, sans effet, sans texte).
+COULEURS (uniquement celles de la charte) : fond #1B6B4A, silhouette #FFFFFF (contraste blanc sur vert sapin d'environ 6,4:1, ≥ 3:1 requis). Plus de violet.
+1. « 192 px, usage normal » : carré 192 × 192, coins arrondis (rayon environ 22 %), silhouette blanche centrée, occupant environ 60 % de la hauteur.
+2. « 512 px, usage normal » : même dessin en 512 × 512.
+3. « 512 px, maskable » : carré 512 × 512 PLEIN CADRE, sans coins arrondis (le système appliquera son propre masque : cercle, carré arrondi…). La silhouette blanche tient entièrement dans la ZONE SÛRE : un cercle centré de diamètre 80 % du côté (410 px), soit 51 px de marge minimale vers le bord, avec la silhouette à environ 55 % du côté. Montre un repère en pointillés de la zone sûre, et l'aperçu de l'icône avec un masque circulaire et un masque carré arrondi pour prouver que rien n'est coupé.
+Aucune police, aucune image externe : formes vectorielles seulement.
+```
+
+### Jetons réutilisés (aucun nouveau jeton)
+
+| Élément | Texte / icône | Fond | Contraste approximatif (à confirmer par `tokens.test.ts`) |
+|---|---|---|---|
+| Hors ligne, titre | `--color-text` #1A1C1A | `--status-nodate-bg` #EEF0F2 | ~14:1 |
+| Hors ligne, texte | `--color-text-muted` #4A5049 | #EEF0F2 | ~7:1 |
+| Hors ligne, icône | `--status-nodate-fg` #4A5560 | #EEF0F2 | ~6,5:1 |
+| Hors ligne, bordure (≥ 3:1) | `--color-border` #767C7A | #F7F8F6 | ~4:1 |
+| Mise à jour, titre | #1A1C1A | `--color-primary-soft` #E6F4EC | ~14:1 |
+| Mise à jour, icône et « Plus tard » | `--color-primary` #1B6B4A | #E6F4EC | ~5,7:1 |
+| « Mettre à jour » | `--color-on-primary` #FFFFFF | `--color-primary` #1B6B4A | ~6,4:1 |
+| Icône, silhouette | #FFFFFF | #1B6B4A | ~6,4:1 |
+
+Les valeurs « ~ » sont des estimations : le contraste exact sera ajouté à `src/ui/tokens.test.ts` lors de l'implémentation (T1b). Constat à lever : `public/favicon.svg` est violet (#863BFF), hors charte, et l'éclair n'évoque pas la cuisine ; l'icône garde sa forme, comme demandé, mais pourrait être redessinée plus tard (décision humaine).

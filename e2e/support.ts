@@ -69,4 +69,89 @@ export async function seed(page: Page, items: StockItem[]) {
   await page.reload()
 }
 
+/** Le service worker est actif ET contrôle la page (au rechargement suivant la première visite). */
+export async function waitControlled(page: Page) {
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready
+  })
+  await page.reload()
+  await expect.poll(() => page.evaluate(() => navigator.serviceWorker.controller !== null)).toBe(true)
+}
+
 export const cards = (page: Page) => page.getByRole('region', { name: /aliments/i }).getByRole('article')
+
+// --- Simulation de la caméra (ADR-0007 §9), partagée par les parcours de scan ---
+
+/** Ce que le faux navigateur expose au test : appels à getUserMedia et stop() reçus par piste. */
+export type ScanProbe = { getUserMediaCalls: number; tracks: MediaStreamTrack[]; stops: number[] }
+
+declare global {
+  interface Window {
+    __scanProbe?: ScanProbe
+  }
+}
+
+export type CameraScenario = {
+  /** absent : navigateur sans BarcodeDetector (iOS, Firefox). */
+  detector: 'present' | 'absent'
+  /** refusee : getUserMedia rejette avec NotAllowedError. */
+  camera: 'ok' | 'refusee'
+  /** Code renvoyé par detect() ; null : rien n'est jamais détecté (viseur qui reste ouvert). */
+  code: string | null
+}
+
+/**
+ * Exécuté dans la page avant tout script de l'application : sérialisé par Playwright, il ne doit
+ * rien référencer hors de son corps.
+ */
+export function installFakeCamera(scenario: CameraScenario) {
+  const probe: ScanProbe = { getUserMediaCalls: 0, tracks: [], stops: [] }
+  window.__scanProbe = probe
+
+  if (scenario.detector === 'absent') {
+    Reflect.deleteProperty(window, 'BarcodeDetector')
+  } else {
+    class FakeBarcodeDetector {
+      static async getSupportedFormats() {
+        return ['ean_13', 'ean_8', 'upc_a', 'upc_e']
+      }
+      async detect() {
+        return scenario.code === null ? [] : [{ rawValue: scenario.code, format: 'ean_13' }]
+      }
+    }
+    Object.defineProperty(window, 'BarcodeDetector', { value: FakeBarcodeDetector, configurable: true, writable: true })
+  }
+
+  async function getUserMedia(): Promise<MediaStream> {
+    probe.getUserMediaCalls += 1
+    if (scenario.camera === 'refusee') throw new DOMException('Permission refusée', 'NotAllowedError')
+    // Vrai flux pour <video> : un canvas repeint en continu, pour que requestVideoFrameCallback se déclenche.
+    const canvas = document.createElement('canvas')
+    canvas.width = 64
+    canvas.height = 48
+    const context = canvas.getContext('2d')
+    let frame = 0
+    const paint = () => {
+      if (context === null) return
+      frame += 1
+      context.fillStyle = frame % 2 === 0 ? '#202020' : '#e0e0e0'
+      context.fillRect(0, 0, canvas.width, canvas.height)
+    }
+    paint()
+    const timer = setInterval(paint, 50)
+    const stream = canvas.captureStream(20)
+    for (const track of stream.getTracks()) {
+      const index = probe.stops.push(0) - 1
+      probe.tracks.push(track)
+      const stop = track.stop.bind(track)
+      track.stop = () => {
+        probe.stops[index] += 1
+        stop()
+        if (probe.tracks.every((t) => t.readyState === 'ended')) clearInterval(timer)
+      }
+    }
+    return stream
+  }
+
+  Object.defineProperty(navigator.mediaDevices, 'getUserMedia', { value: getUserMedia, configurable: true })
+}

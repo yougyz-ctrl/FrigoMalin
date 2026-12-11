@@ -7,6 +7,9 @@ import {
   applyLookup,
   checkTypedBarcode,
   focusAfterLookup,
+  imageUrlForBarcode,
+  lookupImageUrl,
+  type FoundImage,
   lookupMessage,
   scanFollowUp,
   searchingMessage,
@@ -14,6 +17,7 @@ import {
 import { DATE_KIND_TITLE } from '../format'
 import { LOCATION_DISPLAY } from '../locations'
 import type { ScanOutcome, Scanner } from '../scanner'
+import { ProductPhoto } from './ProductPhoto'
 import { ScanViewfinder } from './ScanViewfinder'
 import './AddItemForm.css'
 
@@ -26,8 +30,11 @@ type AddItemFormProps = {
   products: OpenFoodFactsClient
   /** Adaptateur de scan injecté par main.tsx (ADR-0007 §6) ; absent ou non pris en charge : pas de « Scanner ». */
   scanner?: Scanner
-  /** Enregistre l'aliment déjà accepté par le domaine ; une promesse rejetée = écriture échouée. */
-  onSubmit: (item: StockItem) => Promise<void>
+  /**
+   * Enregistre l'aliment déjà accepté par le domaine ; une promesse rejetée = écriture échouée.
+   * `imageUrl` : image Open Food Facts du dernier produit trouvé, à importer en arrière-plan.
+   */
+  onSubmit: (item: StockItem, imageUrl?: string) => Promise<void>
   onCancel: () => void
 }
 
@@ -82,6 +89,9 @@ export function AddItemForm({ today, newId, products, scanner, onSubmit, onCance
   // Région role="status" (<output>) : code lu, recherche en cours, résultat ou raison du repli (M1, ADR-0007 §7-8).
   const [status, setStatus] = useState('')
   const [searching, setSearching] = useState(false)
+  // Pas une valeur de champ : aucune interaction de plus pour la photo (M1). Liée au code cherché :
+  // si le code est modifié ensuite, l'image ne part pas à l'enregistrement (imageUrlForBarcode).
+  const [found, setFound] = useState<FoundImage>()
   const [scanAvailable, setScanAvailable] = useState(false)
   const [scanning, setScanning] = useState(false)
   // À l'ouverture, le focus va au nom (pas d'attribut autoFocus : jsx-a11y/no-autofocus).
@@ -140,9 +150,12 @@ export function AddItemForm({ today, newId, products, scanner, onSubmit, onCance
   async function search(code: string) {
     setProblem(null)
     setSearching(true)
+    setFound(undefined)
     setValues((current) => ({ ...current, barcode: code }))
     setStatus(searchingMessage(code))
     const result = await products.lookup(code)
+    const url = lookupImageUrl(result)
+    setFound(url === undefined ? undefined : { code, url })
     setValues((current) => applyLookup(current, code, result))
     setStatus(lookupMessage(result))
     setSearching(false)
@@ -204,7 +217,7 @@ export function AddItemForm({ today, newId, products, scanner, onSubmit, onCance
     setProblem(null)
     setSaving(true)
     try {
-      await onSubmit(result.item)
+      await onSubmit(result.item, imageUrlForBarcode(found, values.barcode))
     } catch {
       // La saisie est conservée : l'utilisateur peut réessayer sans tout retaper.
       setProblem({ kind: 'save-failed', attempt })
@@ -235,6 +248,7 @@ export function AddItemForm({ today, newId, products, scanner, onSubmit, onCance
       className="add-item-form"
       aria-labelledby={ids.heading}
       noValidate
+      data-scanning={scanning && scanner !== undefined ? 'true' : undefined}
       onSubmit={(event) => void handleSubmit(event)}
     >
       <div className="add-item-form__header">
@@ -250,142 +264,153 @@ export function AddItemForm({ today, newId, products, scanner, onSubmit, onCance
         <ScanViewfinder scanner={scanner} onOutcome={handleScanOutcome} onManual={handleManual} />
       ) : (
         <>
-          {scanAvailable && (
-            <button ref={scanRef} type="button" className="add-item-form__scan" onClick={openScan}>
-              Scanner
-            </button>
-          )}
-
-          <div className="add-item-form__field">
-            <label htmlFor={ids.barcode}>Code-barres (facultatif)</label>
-            <div className="add-item-form__barcode">
-              <input
-                ref={barcodeRef}
-                id={ids.barcode}
-                type="text"
-                inputMode="numeric"
-                autoComplete="off"
-                value={values.barcode}
-                onChange={(event) => update({ barcode: event.target.value })}
-                onKeyDown={handleBarcodeKeyDown}
-                {...fieldState('barcode')}
-              />
-              <button type="button" className="add-item-form__search" disabled={searching} onClick={handleSearch}>
-                Rechercher
+          {/* Deux <div> sans rôle ni nom : ils ne servent qu'à la mise en colonnes sur bureau, sans changer l'ordre du DOM. */}
+          <div className="add-item-form__scan-zone">
+            {scanAvailable && (
+              <button ref={scanRef} type="button" className="add-item-form__scan" onClick={openScan}>
+                Scanner
               </button>
+            )}
+
+            <div className="add-item-form__field">
+              <label htmlFor={ids.barcode}>Code-barres (facultatif)</label>
+              <div className="add-item-form__barcode">
+                <input
+                  ref={barcodeRef}
+                  id={ids.barcode}
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="off"
+                  value={values.barcode}
+                  onChange={(event) => update({ barcode: event.target.value })}
+                  onKeyDown={handleBarcodeKeyDown}
+                  {...fieldState('barcode')}
+                />
+                <button type="button" className="add-item-form__search" disabled={searching} onClick={handleSearch}>
+                  Rechercher
+                </button>
+              </div>
+              {errorFor('barcode')}
             </div>
-            {errorFor('barcode')}
           </div>
 
-          <div className="add-item-form__field">
-            <label htmlFor={ids.name}>Nom</label>
-            <input
-              ref={nameRef}
-              id={ids.name}
-              type="text"
-              autoComplete="off"
-              value={values.name}
-              onChange={(event) => update({ name: event.target.value })}
-              {...fieldState('name')}
-            />
-            {errorFor('name')}
-          </div>
-
-          <div className="add-item-form__row">
-            <div className="add-item-form__field">
-              <label htmlFor={ids.quantity}>Quantité</label>
-              <input
-                ref={quantityRef}
-                id={ids.quantity}
-                type="number"
-                inputMode="decimal"
-                step="any"
-                value={values.quantity}
-                onChange={(event) => update({ quantity: event.target.value })}
-                {...fieldState('quantity')}
-              />
+          <div className="add-item-form__details">
+            {/* Vignette décorative (D29) : repli local selon l'emplacement, jamais l'image Open Food Facts (ADR-0006). */}
+            <div className="add-item-form__name-row">
+              <ProductPhoto alt="" location={values.location} size="md" />
+              <div className="add-item-form__field">
+                <label htmlFor={ids.name}>Nom</label>
+                <input
+                  ref={nameRef}
+                  id={ids.name}
+                  type="text"
+                  autoComplete="off"
+                  value={values.name}
+                  onChange={(event) => update({ name: event.target.value })}
+                  {...fieldState('name')}
+                />
+                {errorFor('name')}
+              </div>
             </div>
+
+            <div className="add-item-form__row">
+              <div className="add-item-form__field">
+                <label htmlFor={ids.quantity}>Quantité</label>
+                <input
+                  ref={quantityRef}
+                  id={ids.quantity}
+                  type="number"
+                  inputMode="decimal"
+                  step="any"
+                  value={values.quantity}
+                  onChange={(event) => update({ quantity: event.target.value })}
+                  {...fieldState('quantity')}
+                />
+              </div>
+              <div className="add-item-form__field">
+                <label htmlFor={ids.unit}>Unité</label>
+                <select
+                  id={ids.unit}
+                  value={values.unit}
+                  onChange={(event) => update({ unit: pick(UNITS, event.target.value) ?? values.unit })}
+                >
+                  {UNITS.map((unit) => (
+                    <option key={unit} value={unit}>
+                      {unit}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+            {errorFor('quantity')}
+
             <div className="add-item-form__field">
-              <label htmlFor={ids.unit}>Unité</label>
+              <label htmlFor={ids.location}>Emplacement</label>
               <select
-                id={ids.unit}
-                value={values.unit}
-                onChange={(event) => update({ unit: pick(UNITS, event.target.value) ?? values.unit })}
+                ref={locationRef}
+                id={ids.location}
+                value={values.location}
+                onChange={(event) =>
+                  update({ location: pick(STORAGE_LOCATIONS, event.target.value) ?? values.location })
+                }
               >
-                {UNITS.map((unit) => (
-                  <option key={unit} value={unit}>
-                    {unit}
+                {STORAGE_LOCATIONS.map((location) => (
+                  <option key={location} value={location}>
+                    {LOCATION_DISPLAY[location].label}
                   </option>
                 ))}
               </select>
             </div>
-          </div>
-          {errorFor('quantity')}
 
-          <div className="add-item-form__field">
-            <label htmlFor={ids.location}>Emplacement</label>
-            <select
-              ref={locationRef}
-              id={ids.location}
-              value={values.location}
-              onChange={(event) => update({ location: pick(STORAGE_LOCATIONS, event.target.value) ?? values.location })}
-            >
-              {STORAGE_LOCATIONS.map((location) => (
-                <option key={location} value={location}>
-                  {LOCATION_DISPLAY[location].label}
-                </option>
-              ))}
-            </select>
-          </div>
+            <div className="add-item-form__field">
+              <label htmlFor={ids.expiresOn}>Date limite (facultative)</label>
+              <input
+                ref={expiresOnRef}
+                id={ids.expiresOn}
+                type="date"
+                value={values.expiresOn}
+                onChange={(event) => update({ expiresOn: event.target.value })}
+                {...fieldState('expiresOn')}
+              />
+              {errorFor('expiresOn')}
+            </div>
 
-          <div className="add-item-form__field">
-            <label htmlFor={ids.expiresOn}>Date limite (facultative)</label>
-            <input
-              ref={expiresOnRef}
-              id={ids.expiresOn}
-              type="date"
-              value={values.expiresOn}
-              onChange={(event) => update({ expiresOn: event.target.value })}
-              {...fieldState('expiresOn')}
-            />
-            {errorFor('expiresOn')}
-          </div>
+            <div className="add-item-form__field">
+              <label htmlFor={ids.dateKind}>Type de date</label>
+              <select
+                ref={dateKindRef}
+                id={ids.dateKind}
+                value={values.dateKind}
+                onChange={(event) => update({ dateKind: pick(DATE_KINDS, event.target.value) ?? '' })}
+                {...fieldState('dateKind')}
+              >
+                <option value="">Sans date</option>
+                {DATE_KINDS.map((kind) => (
+                  <option key={kind} value={kind}>
+                    {`${kind} : ${DATE_KIND_TITLE[kind]}`}
+                  </option>
+                ))}
+              </select>
+              {errorFor('dateKind')}
+            </div>
 
-          <div className="add-item-form__field">
-            <label htmlFor={ids.dateKind}>Type de date</label>
-            <select
-              ref={dateKindRef}
-              id={ids.dateKind}
-              value={values.dateKind}
-              onChange={(event) => update({ dateKind: pick(DATE_KINDS, event.target.value) ?? '' })}
-              {...fieldState('dateKind')}
-            >
-              <option value="">Sans date</option>
-              {DATE_KINDS.map((kind) => (
-                <option key={kind} value={kind}>
-                  {`${kind} : ${DATE_KIND_TITLE[kind]}`}
-                </option>
-              ))}
-            </select>
-            {errorFor('dateKind')}
-          </div>
+            {problem?.kind === 'save-failed' && (
+              <p key={problem.attempt} className="add-item-form__error" role="alert">
+                <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="currentColor">
+                  <path d={ERROR_ICON_PATH} />
+                </svg>
+                L’aliment n’a pas pu être enregistré sur ce téléphone. Réessaie dans un instant.
+              </p>
+            )}
 
-          {problem?.kind === 'save-failed' && (
-            <p key={problem.attempt} className="add-item-form__error" role="alert">
-              <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="currentColor">
-                <path d={ERROR_ICON_PATH} />
-              </svg>
-              L’aliment n’a pas pu être enregistré sur ce téléphone. Réessaie dans un instant.
-            </p>
-          )}
-
-          <div className="add-item-form__actions">
-            <button type="submit" className="add-item-form__submit" disabled={saving}>
-              Enregistrer
-            </button>
-            <button type="button" className="add-item-form__cancel" onClick={onCancel}>
-              Annuler
-            </button>
+            <div className="add-item-form__actions">
+              <button type="submit" className="add-item-form__submit" disabled={saving}>
+                Enregistrer
+              </button>
+              <button type="button" className="add-item-form__cancel" onClick={onCancel}>
+                Annuler
+              </button>
+            </div>
           </div>
         </>
       )}

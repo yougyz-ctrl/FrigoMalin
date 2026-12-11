@@ -35,7 +35,11 @@ expectIn('tsx', new RegExp(`import '\\./${name}\\.css'`), `n'importe pas './${na
 expectIn('tsx', new RegExp(`export function ${name}\\b`), `n'exporte pas la fonction nommée ${name}`)
 expectIn('tsx', new RegExp(`className="${kebab}"`), `la classe racine n'est pas "${kebab}"`)
 expectIn('css', new RegExp(`\\.${kebab}\\b`), `ne définit pas la classe .${kebab}`)
-expectIn('test', new RegExp(`import \\{ ${name} \\} from '\\./${name}'`), `n'importe pas { ${name} } depuis './${name}'`)
+expectIn(
+  'test',
+  new RegExp(`import \\{ ${name} \\} from '\\./${name}'`),
+  `n'importe pas { ${name} } depuis './${name}'`,
+)
 expectIn('test', /renderToStaticMarkup/, "n'utilise pas renderToStaticMarkup")
 
 // 3. Aucun marqueur de gabarit restant
@@ -45,8 +49,10 @@ for (const [key, src] of Object.entries(sources)) {
 }
 
 // 4. Aucune couleur en dur : seul src/ui/tokens.css en contient.
-const NAMED = 'aliceblue|antiquewhite|aqua|aquamarine|azure|beige|bisque|black|blanchedalmond|blue|blueviolet|brown|burlywood|cadetblue|chartreuse|chocolate|coral|cornflowerblue|cornsilk|crimson|cyan|darkblue|darkcyan|darkgoldenrod|darkgray|darkgreen|darkgrey|darkkhaki|darkmagenta|darkolivegreen|darkorange|darkorchid|darkred|darksalmon|darkseagreen|darkslateblue|darkslategray|darkslategrey|darkturquoise|darkviolet|deeppink|deepskyblue|dimgray|dimgrey|dodgerblue|firebrick|floralwhite|forestgreen|fuchsia|gainsboro|ghostwhite|gold|goldenrod|gray|green|greenyellow|grey|honeydew|hotpink|indianred|indigo|ivory|khaki|lavender|lavenderblush|lawngreen|lemonchiffon|lightblue|lightcoral|lightcyan|lightgoldenrodyellow|lightgray|lightgreen|lightgrey|lightpink|lightsalmon|lightseagreen|lightskyblue|lightslategray|lightslategrey|lightsteelblue|lightyellow|lime|limegreen|linen|magenta|maroon|mediumaquamarine|mediumblue|mediumorchid|mediumpurple|mediumseagreen|mediumslateblue|mediumspringgreen|mediumturquoise|mediumvioletred|midnightblue|mintcream|mistyrose|moccasin|navajowhite|navy|oldlace|olive|olivedrab|orange|orangered|orchid|palegoldenrod|palegreen|paleturquoise|palevioletred|papayawhip|peachpuff|peru|pink|plum|powderblue|purple|rebeccapurple|red|rosybrown|royalblue|saddlebrown|salmon|sandybrown|seagreen|seashell|sienna|silver|skyblue|slateblue|slategray|slategrey|snow|springgreen|steelblue|tan|teal|thistle|tomato|turquoise|violet|wheat|white|whitesmoke|yellow|yellowgreen'
-const COLOR_PROPS = '(?:color|background(?:-color)?|backgroundColor|border(?:-[a-z]+)*|border[A-Z][A-Za-z]*|outline(?:-color)?|outlineColor|fill|stroke|box-shadow|boxShadow|text-shadow|textShadow|caret-color|accent-color|text-decoration(?:-color)?)'
+const NAMED =
+  'aliceblue|antiquewhite|aqua|aquamarine|azure|beige|bisque|black|blanchedalmond|blue|blueviolet|brown|burlywood|cadetblue|chartreuse|chocolate|coral|cornflowerblue|cornsilk|crimson|cyan|darkblue|darkcyan|darkgoldenrod|darkgray|darkgreen|darkgrey|darkkhaki|darkmagenta|darkolivegreen|darkorange|darkorchid|darkred|darksalmon|darkseagreen|darkslateblue|darkslategray|darkslategrey|darkturquoise|darkviolet|deeppink|deepskyblue|dimgray|dimgrey|dodgerblue|firebrick|floralwhite|forestgreen|fuchsia|gainsboro|ghostwhite|gold|goldenrod|gray|green|greenyellow|grey|honeydew|hotpink|indianred|indigo|ivory|khaki|lavender|lavenderblush|lawngreen|lemonchiffon|lightblue|lightcoral|lightcyan|lightgoldenrodyellow|lightgray|lightgreen|lightgrey|lightpink|lightsalmon|lightseagreen|lightskyblue|lightslategray|lightslategrey|lightsteelblue|lightyellow|lime|limegreen|linen|magenta|maroon|mediumaquamarine|mediumblue|mediumorchid|mediumpurple|mediumseagreen|mediumslateblue|mediumspringgreen|mediumturquoise|mediumvioletred|midnightblue|mintcream|mistyrose|moccasin|navajowhite|navy|oldlace|olive|olivedrab|orange|orangered|orchid|palegoldenrod|palegreen|paleturquoise|palevioletred|papayawhip|peachpuff|peru|pink|plum|powderblue|purple|rebeccapurple|red|rosybrown|royalblue|saddlebrown|salmon|sandybrown|seagreen|seashell|sienna|silver|skyblue|slateblue|slategray|slategrey|snow|springgreen|steelblue|tan|teal|thistle|tomato|turquoise|violet|wheat|white|whitesmoke|yellow|yellowgreen'
+const COLOR_PROPS =
+  '(?:color|background(?:-color)?|backgroundColor|border(?:-[a-z]+)*|border[A-Z][A-Za-z]*|outline(?:-color)?|outlineColor|fill|stroke|box-shadow|boxShadow|text-shadow|textShadow|caret-color|accent-color|text-decoration(?:-color)?)'
 const COLOR_RULES = [
   { label: 'couleur hexadécimale', re: /#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b/g },
   { label: 'fonction de couleur', re: /\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(/g },
@@ -61,7 +67,9 @@ for (const [key, src] of Object.entries(sources)) {
   src.split('\n').forEach((line, i) => {
     for (const { label, re } of COLOR_RULES) {
       for (const m of line.matchAll(re)) {
-        errors.push(`${files[key]}:${i + 1} : ${label} en dur « ${m[0].trim()} » — utilise un jeton var(--…) de tokens.css`)
+        errors.push(
+          `${files[key]}:${i + 1} : ${label} en dur « ${m[0].trim()} » — utilise un jeton var(--…) de tokens.css`,
+        )
       }
     }
   })

@@ -53,6 +53,12 @@ const TEXT_PAIRS: ReadonlyArray<readonly [string, string]> = [
   ['--status-ddm-fg', '--status-ddm-bg'],
   ['--status-ok-fg', '--status-ok-bg'],
   ['--status-nodate-fg', '--status-nodate-bg'],
+  // Bandeaux PWA (docs/design/spec-bannieres-pwa.md §2).
+  ['--color-text', '--status-nodate-bg'],
+  ['--color-text-muted', '--status-nodate-bg'],
+  ['--color-primary', '--status-nodate-bg'],
+  ['--color-text', '--color-primary-soft'],
+  ['--color-text-muted', '--color-primary-soft'],
 ]
 
 const UI_PAIRS: ReadonlyArray<readonly [string, string]> = [
@@ -64,6 +70,12 @@ const UI_PAIRS: ReadonlyArray<readonly [string, string]> = [
   ['--color-focus', '--color-bg'],
   // Icône de la vignette de repli : objet graphique (spec §2.3, cas 6).
   ['--color-thumb-fallback-fg', '--color-thumb-fallback-bg'],
+  // Bandeaux PWA (spec §2) : icône et bordures.
+  ['--status-nodate-fg', '--status-nodate-bg'],
+  ['--color-border', '--status-nodate-bg'],
+  ['--color-primary', '--color-primary-soft'],
+  ['--color-focus', '--status-nodate-bg'],
+  ['--color-focus', '--color-primary-soft'],
 ]
 
 describe('tokens.css : contrastes WCAG AA', () => {

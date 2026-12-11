@@ -8,5 +8,19 @@
       "Read(./test-results/**)",
       "Read(./design/stitch/**/*.html)"
     ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/lint-format.cjs\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
   }
 }

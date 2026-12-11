@@ -14,51 +14,36 @@ function timeTag(date: string, label: string): RegExp {
 
 describe('BadgeUrgence', () => {
   it("cas 1 : J → « Aujourd'hui », <time datetime> et classe racine", () => {
-    const html = renderToStaticMarkup(
-      <BadgeUrgence status="à-consommer-vite" expiresOn="2026-12-11" daysLeft={0} />,
-    )
+    const html = renderToStaticMarkup(<BadgeUrgence status="à-consommer-vite" expiresOn="2026-12-11" daysLeft={0} />)
     expect(html).toContain('class="badge-urgence"')
     expect(html).toMatch(timeTag('2026-12-11', 'Aujourd&#x27;hui'))
   })
 
   it('cas 2 : J+1 → « Demain »', () => {
-    const html = renderToStaticMarkup(
-      <BadgeUrgence status="à-consommer-vite" expiresOn="2026-12-12" daysLeft={1} />,
-    )
+    const html = renderToStaticMarkup(<BadgeUrgence status="à-consommer-vite" expiresOn="2026-12-12" daysLeft={1} />)
     expect(html).toMatch(timeTag('2026-12-12', 'Demain'))
   })
 
   it('cas 3 : J+3 → « Dans 3 jours »', () => {
-    const html = renderToStaticMarkup(
-      <BadgeUrgence status="à-consommer-vite" expiresOn="2026-12-14" daysLeft={3} />,
-    )
+    const html = renderToStaticMarkup(<BadgeUrgence status="à-consommer-vite" expiresOn="2026-12-14" daysLeft={3} />)
     expect(html).toMatch(timeTag('2026-12-14', 'Dans 3 jours'))
   })
 
   it('cas 4 : icône masquée et non focalisable, ni role ni aria-label', () => {
-    const html = renderToStaticMarkup(
-      <BadgeUrgence status="à-consommer-vite" expiresOn="2026-12-12" daysLeft={1} />,
-    )
+    const html = renderToStaticMarkup(<BadgeUrgence status="à-consommer-vite" expiresOn="2026-12-12" daysLeft={1} />)
     expect(html).toMatch(/<svg[^>]*aria-hidden="true"/)
     expect(html).toMatch(/<svg[^>]*focusable="false"/)
     expect(html).not.toContain('role=')
     expect(html).not.toContain('aria-label')
   })
 
-  it.each(FRESHNESS_STATUSES.filter((s) => s !== 'à-consommer-vite'))(
-    'cas 5 : statut « %s » → rien',
-    (status) => {
-      const html = renderToStaticMarkup(
-        <BadgeUrgence status={status} expiresOn="2026-12-12" daysLeft={1} />,
-      )
-      expect(html).toBe('')
-    },
-  )
+  it.each(FRESHNESS_STATUSES.filter((s) => s !== 'à-consommer-vite'))('cas 5 : statut « %s » → rien', (status) => {
+    const html = renderToStaticMarkup(<BadgeUrgence status={status} expiresOn="2026-12-12" daysLeft={1} />)
+    expect(html).toBe('')
+  })
 
   it('cas 6 : DDM dépassée → rien, ni « périmé » ni « dépassé » (M2)', () => {
-    const html = renderToStaticMarkup(
-      <BadgeUrgence status="ddm-dépassée" expiresOn="2026-12-01" daysLeft={-10} />,
-    )
+    const html = renderToStaticMarkup(<BadgeUrgence status="ddm-dépassée" expiresOn="2026-12-01" daysLeft={-10} />)
     expect(html).toBe('')
     expect(html).not.toMatch(/périm|dépass/i)
     expect(html).not.toContain('expired')
@@ -66,31 +51,23 @@ describe('BadgeUrgence', () => {
 
   it('cas 7 : sans expiresOn ou sans daysLeft → rien', () => {
     expect(renderToStaticMarkup(<BadgeUrgence status="à-consommer-vite" daysLeft={1} />)).toBe('')
-    expect(
-      renderToStaticMarkup(<BadgeUrgence status="à-consommer-vite" expiresOn="2026-12-12" />),
-    ).toBe('')
+    expect(renderToStaticMarkup(<BadgeUrgence status="à-consommer-vite" expiresOn="2026-12-12" />)).toBe('')
   })
 
   it('cas 8 : daysLeft négatif ou non entier → rien (aucun texte inventé)', () => {
-    expect(
-      renderToStaticMarkup(
-        <BadgeUrgence status="à-consommer-vite" expiresOn="2026-12-10" daysLeft={-1} />,
-      ),
-    ).toBe('')
-    expect(
-      renderToStaticMarkup(
-        <BadgeUrgence status="à-consommer-vite" expiresOn="2026-12-12" daysLeft={1.5} />,
-      ),
-    ).toBe('')
+    expect(renderToStaticMarkup(<BadgeUrgence status="à-consommer-vite" expiresOn="2026-12-10" daysLeft={-1} />)).toBe(
+      '',
+    )
+    expect(renderToStaticMarkup(<BadgeUrgence status="à-consommer-vite" expiresOn="2026-12-12" daysLeft={1.5} />)).toBe(
+      '',
+    )
   })
 
   // formatDaysLeft n'est pas exportée (react/only-export-components) : on la teste par le rendu.
   it('cas 9 : libellés 0 à 3 jours, sans vocabulaire culpabilisant', () => {
     const expected = ['Aujourd&#x27;hui', 'Demain', 'Dans 2 jours', 'Dans 3 jours']
     expected.forEach((label, n) => {
-      const html = renderToStaticMarkup(
-        <BadgeUrgence status="à-consommer-vite" expiresOn="2026-12-11" daysLeft={n} />,
-      )
+      const html = renderToStaticMarkup(<BadgeUrgence status="à-consommer-vite" expiresOn="2026-12-11" daysLeft={n} />)
       expect(html).toMatch(timeTag('2026-12-11', label))
       expect(html).not.toMatch(/périm|dépass|urgent/i)
     })
@@ -109,7 +86,11 @@ describe('BadgeUrgence', () => {
     ]
     expect(colorDecls.length).toBeGreaterThan(0)
     for (const [, value] of colorDecls) {
-      const words = value.replace(/var\(--[\w-]+\)/g, '').trim().split(/\s+/).filter(Boolean)
+      const words = value
+        .replace(/var\(--[\w-]+\)/g, '')
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean)
       for (const word of words) expect(['solid', '1px']).toContain(word)
     }
   })

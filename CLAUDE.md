@@ -12,7 +12,7 @@ PWA anti-gaspillage 100 % client, sans backend. Le quoi : `PRODUCT.md`. Le péri
 - `src/data/` : la base Dexie (`db.ts`), les dépôts et le jeu de test (`seed.ts`).
 - `src/ui/` : React ; `main.tsx` assemble l'application et injecte les dépendances.
 - Tests Vitest à côté du code (`*.test.ts`) ; tests Playwright dans `e2e/` (`*.e2e.ts`).
-- `.claude/agents/` : `architect` (avis, lecture seule), `dev-typescript` (code de `src/`) et `designer` (maquettes Stitch, spécification des jetons et des composants ; n'écrit pas dans `src/`).
+- `.claude/agents/` : `architect` (avis, lecture seule), `dev-typescript` (le developer : code de `src/`), `tester` (tests seulement), `refactorer` (simplifie sans changer le comportement), `security-reviewer` (audit, lecture seule) et `designer` (maquettes Stitch, spécification des jetons et des composants ; n'écrit pas dans `src/`). `feature-lead` orchestre designer, dev-typescript, tester, security-reviewer et refactorer, et n'écrit que dans `docs/reports/` ; il se lance en agent principal (`claude --agent feature-lead`). Tous terminent par le même compte rendu de 5 lignes (Statut, Fichiers, Tests, Points ouverts, Recommandation).
 
 ## Interdits propres au projet
 Chaque interdit a sa vérification ; une vérification qui échoue bloque le rendu.

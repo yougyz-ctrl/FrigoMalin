@@ -7,6 +7,8 @@
 @media (min-width: 768px) {
   .app {
     padding: var(--space-8);
+    /* Contenu de 1120 px : la boîte comprend le rembourrage de 2 x 32 px (spec bureau §2, C18). */
+    max-width: calc(var(--page-max) + 2 * var(--space-8));
   }
 }
 
@@ -20,6 +22,15 @@
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* Après la règle de base : à spécificité égale, la dernière déclarée l'emporte. */
+@media (min-width: 768px) {
+  /* Grille 2 colonnes, ligne par ligne : l'ordre d'urgence du domaine reste l'ordre de lecture. */
+  .inventory__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
 }
 
 .app__filter {

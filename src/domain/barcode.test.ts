@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { isValidGtin } from './barcode';
+import { describe, expect, it } from 'vitest'
+import { isValidGtin } from './barcode'
 
 // Codes réels (Nutella 400 g, exemples GS1 publiés) ; chaque clé est recalculée
 // à la main dans l'intitulé. Le code invalide ne diffère que par sa clé.
@@ -18,34 +18,34 @@ describe('isValidGtin', () => {
     ['UPC-E 01234543 → 012340000053, dernier chiffre 4 → valide', '01234543', 'upc_e', true],
     ['UPC-E de système 2 (22345673) → invalide', '22345673', 'upc_e', false],
   ] as const)('%s', (_label, code, format, expected) => {
-    expect(isValidGtin(code, format)).toBe(expected);
-  });
+    expect(isValidGtin(code, format)).toBe(expected)
+  })
 
   it('chaîne vide → invalide', () => {
-    expect(isValidGtin('')).toBe(false);
-  });
+    expect(isValidGtin('')).toBe(false)
+  })
 
   it('chaîne avec une lettre → invalide', () => {
-    expect(isValidGtin('301762042200A')).toBe(false);
-  });
+    expect(isValidGtin('301762042200A')).toBe(false)
+  })
 
   it('chiffres de mauvaise longueur → invalide', () => {
-    expect(isValidGtin('30176204220')).toBe(false);
-    expect(isValidGtin('301762042200', 'ean_13')).toBe(false);
-  });
+    expect(isValidGtin('30176204220')).toBe(false)
+    expect(isValidGtin('301762042200', 'ean_13')).toBe(false)
+  })
 
   it('espaces autour du code → invalide (aucun nettoyage implicite)', () => {
-    expect(isValidGtin(' 3017620422003')).toBe(false);
-  });
+    expect(isValidGtin(' 3017620422003')).toBe(false)
+  })
 
   it('format omis : la longueur choisit le format (saisie au clavier)', () => {
-    expect(isValidGtin('3017620422003')).toBe(true);
-    expect(isValidGtin('036000291452')).toBe(true);
-    expect(isValidGtin('96385074')).toBe(true);
-    expect(isValidGtin('04252614')).toBe(true);
-  });
+    expect(isValidGtin('3017620422003')).toBe(true)
+    expect(isValidGtin('036000291452')).toBe(true)
+    expect(isValidGtin('96385074')).toBe(true)
+    expect(isValidGtin('04252614')).toBe(true)
+  })
 
   it('format imposé : un UPC-E valide est refusé comme EAN-8 (clé EAN-8 attendue 0)', () => {
-    expect(isValidGtin('04252614', 'ean_8')).toBe(false);
-  });
-});
+    expect(isValidGtin('04252614', 'ean_8')).toBe(false)
+  })
+})

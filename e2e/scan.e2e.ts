@@ -5,8 +5,10 @@ import {
   cards,
   expectNoAxeViolations,
   expectNoHorizontalScroll,
+  installFakeCamera,
   noonOf,
   trackForeignRequests,
+  type CameraScenario,
 } from './support.ts'
 
 // Ajout par scan et ses replis (docs/mvp.md M1, ADR-0007 critère de validation), J figé par
@@ -19,6 +21,12 @@ const OFF_API_HOST = 'world.openfoodfacts.org'
 const OFF_IMAGE_HOST = 'images.openfoodfacts.org'
 // ADR-0006 §1 : `fields` est le seul paramètre, avec ces trois champs.
 const OFF_FIELDS = 'product_name,product_name_fr,image_front_small_url'
+
+// PNG 1 × 1 : l'image de face simulée.
+const PNG_1X1 = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+  'base64',
+)
 
 const NUTELLA = '3017620422003'
 const POMMES = '4006381333931'
@@ -39,81 +47,7 @@ const MSG_UNAVAILABLE = 'Recherche impossible pour l’instant (réseau ?) : sai
 const MSG_BAD_KEY = 'Ce code-barres n’est pas reconnu : vérifie les 8, 12 ou 13 chiffres sous les barres.'
 const found = (name: string) => `Produit trouvé : ${name}. Choisis l’emplacement et la date, puis enregistre.`
 
-// --- Simulation de la caméra (ADR-0007 §9) ---------------------------------------------------
-
-/** Ce que le faux navigateur expose au test : appels à getUserMedia et stop() reçus par piste. */
-type ScanProbe = { getUserMediaCalls: number; tracks: MediaStreamTrack[]; stops: number[] }
-
-declare global {
-  interface Window {
-    __scanProbe?: ScanProbe
-  }
-}
-
-type CameraScenario = {
-  /** absent : navigateur sans BarcodeDetector (iOS, Firefox). */
-  detector: 'present' | 'absent'
-  /** refusee : getUserMedia rejette avec NotAllowedError. */
-  camera: 'ok' | 'refusee'
-  /** Code renvoyé par detect() ; null : rien n'est jamais détecté (viseur qui reste ouvert). */
-  code: string | null
-}
-
-/**
- * Exécuté dans la page avant tout script de l'application : sérialisé par Playwright, il ne doit
- * rien référencer hors de son corps.
- */
-function installFakeCamera(scenario: CameraScenario) {
-  const probe: ScanProbe = { getUserMediaCalls: 0, tracks: [], stops: [] }
-  window.__scanProbe = probe
-
-  if (scenario.detector === 'absent') {
-    Reflect.deleteProperty(window, 'BarcodeDetector')
-  } else {
-    class FakeBarcodeDetector {
-      static async getSupportedFormats() {
-        return ['ean_13', 'ean_8', 'upc_a', 'upc_e']
-      }
-      async detect() {
-        return scenario.code === null ? [] : [{ rawValue: scenario.code, format: 'ean_13' }]
-      }
-    }
-    Object.defineProperty(window, 'BarcodeDetector', { value: FakeBarcodeDetector, configurable: true, writable: true })
-  }
-
-  async function getUserMedia(): Promise<MediaStream> {
-    probe.getUserMediaCalls += 1
-    if (scenario.camera === 'refusee') throw new DOMException('Permission refusée', 'NotAllowedError')
-    // Vrai flux pour <video> : un canvas repeint en continu, pour que requestVideoFrameCallback se déclenche.
-    const canvas = document.createElement('canvas')
-    canvas.width = 64
-    canvas.height = 48
-    const context = canvas.getContext('2d')
-    let frame = 0
-    const paint = () => {
-      if (context === null) return
-      frame += 1
-      context.fillStyle = frame % 2 === 0 ? '#202020' : '#e0e0e0'
-      context.fillRect(0, 0, canvas.width, canvas.height)
-    }
-    paint()
-    const timer = setInterval(paint, 50)
-    const stream = canvas.captureStream(20)
-    for (const track of stream.getTracks()) {
-      const index = probe.stops.push(0) - 1
-      probe.tracks.push(track)
-      const stop = track.stop.bind(track)
-      track.stop = () => {
-        probe.stops[index] += 1
-        stop()
-        if (probe.tracks.every((t) => t.readyState === 'ended')) clearInterval(timer)
-      }
-    }
-    return stream
-  }
-
-  Object.defineProperty(navigator.mediaDevices, 'getUserMedia', { value: getUserMedia, configurable: true })
-}
+// La fausse caméra (installFakeCamera) vit dans support.ts, partagée avec parcours-critiques.e2e.ts.
 
 /** État de la fausse caméra, lu dans la page. */
 function cameraState(page: Page) {
@@ -136,6 +70,14 @@ async function requestProblem(route: Route): Promise<string | null> {
   const request = route.request()
   const url = new URL(request.url())
   const code = /^\/api\/v2\/product\/(\d+)$/.exec(url.pathname)?.[1]
+  const isImage = url.hostname === OFF_IMAGE_HOST && url.pathname.startsWith('/images/products/')
+  if (isImage) {
+    // ADR-0006 §2 : l'image de face est lue une fois à l'enregistrement, sans Referer ni cookie.
+    if (request.method() !== 'GET') return `méthode ${request.method()} : ${request.url()}`
+    if ((await request.headerValue('referer')) !== null) return `en-tête Referer envoyé : ${request.url()}`
+    if ((await request.headerValue('cookie')) !== null) return `cookie envoyé : ${request.url()}`
+    return null
+  }
   if (url.hostname !== OFF_API_HOST || code === undefined) return `requête non prévue : ${request.url()}`
   if (request.method() !== 'GET') return `méthode ${request.method()} : ${request.url()}`
   if ([...url.searchParams.keys()].join() !== 'fields' || url.searchParams.get('fields') !== OFF_FIELDS) {
@@ -196,6 +138,15 @@ test.describe('Ajout par scan (M1)', () => {
       // ce relais, la fixture serait servie malgré le réseau coupé. Requête conforme, donc attendue.
       if (offline) {
         await route.abort('internetdisconnected')
+        return
+      }
+      if (new URL(route.request().url()).hostname === OFF_IMAGE_HOST) {
+        await route.fulfill({
+          status: 200,
+          contentType: 'image/png',
+          headers: { 'access-control-allow-origin': '*' },
+          body: PNG_1X1,
+        })
         return
       }
       const code = new URL(route.request().url()).pathname.split('/').pop() ?? ''

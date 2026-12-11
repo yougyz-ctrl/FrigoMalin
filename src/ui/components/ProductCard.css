@@ -152,7 +152,7 @@
 @media (hover: hover) and (pointer: fine) {
   .product-card__more:hover,
   .product-card__actions button:hover {
-    background: var(--color-bg);
+    background: var(--color-primary-soft);
   }
 
   .product-card__consume:hover {

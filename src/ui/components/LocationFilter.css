@@ -41,3 +41,10 @@
   background: var(--color-primary-soft);
   font-weight: var(--font-weight-bold);
 }
+
+/* Survol (C24) : --color-text sur --color-primary-soft (15,1:1) ; la puce sélectionnée garde son fond. */
+@media (hover: hover) and (pointer: fine) {
+  .location-filter__chip:not([aria-pressed='true']):hover {
+    background: var(--color-primary-soft);
+  }
+}

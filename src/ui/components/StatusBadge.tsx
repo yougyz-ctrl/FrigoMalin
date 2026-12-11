@@ -14,7 +14,7 @@ type StatusDisplay = {
 // Record : l'exhaustivité sur FRESHNESS_STATUSES est vérifiée par le compilateur.
 // Règle M2 : une DDM dépassée n'est jamais « Périmé » (ni libellé ni jetons expired).
 const STATUS_DISPLAY: Record<FreshnessStatus, StatusDisplay> = {
-  'périmé': {
+  périmé: {
     label: 'Périmé',
     cssKey: 'expired',
     // error
@@ -55,13 +55,7 @@ export function StatusBadge({ status }: StatusBadgeProps) {
   const { label, cssKey, iconPath } = STATUS_DISPLAY[status]
   return (
     <span className="status-badge" data-status={cssKey}>
-      <svg
-        className="status-badge__icon"
-        aria-hidden="true"
-        focusable="false"
-        viewBox="0 0 24 24"
-        fill="currentColor"
-      >
+      <svg className="status-badge__icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="currentColor">
         <path d={iconPath} />
       </svg>
       <span>{label}</span>

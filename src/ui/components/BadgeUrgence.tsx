@@ -40,13 +40,7 @@ export function BadgeUrgence({ status, expiresOn, daysLeft }: BadgeUrgenceProps)
   }
   return (
     <span className="badge-urgence">
-      <svg
-        className="badge-urgence__icon"
-        aria-hidden="true"
-        focusable="false"
-        viewBox="0 0 24 24"
-        fill="currentColor"
-      >
+      <svg className="badge-urgence__icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="currentColor">
         <path d={EVENT_ICON_PATH} />
       </svg>
       <time dateTime={expiresOn}>{formatDaysLeft(daysLeft)}</time>

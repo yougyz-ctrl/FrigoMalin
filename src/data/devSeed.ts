@@ -1,6 +1,6 @@
-import type { IsoDate } from '../domain/types';
-import { db, type FrigoMalinDb } from './db';
-import { seedDatabase } from './seed';
+import type { IsoDate } from '../domain/types'
+import { db, type FrigoMalinDb } from './db'
+import { seedDatabase } from './seed'
 
 /**
  * Développement uniquement : charge le jeu de test dans la base de l'application (la même que
@@ -10,5 +10,5 @@ import { seedDatabase } from './seed';
  * données d'un vrai utilisateur. Base paramétrable pour les tests.
  */
 export function seedDevDatabase(today: IsoDate, database: FrigoMalinDb = db): Promise<void> {
-  return seedDatabase(database, today);
+  return seedDatabase(database, today)
 }

@@ -11,7 +11,10 @@ import { AddItemForm } from './AddItemForm'
 const TODAY = '2026-12-11'
 const noop = () => {}
 // Client injecté : le rendu ne doit jamais lancer de recherche (aucune requête sans action).
-const products: OpenFoodFactsClient = { lookup: () => Promise.reject(new Error('non appelé au rendu')) }
+const products: OpenFoodFactsClient = {
+  lookup: () => Promise.reject(new Error('non appelé au rendu')),
+  fetchImage: () => Promise.reject(new Error('non appelé au rendu')),
+}
 const render = () =>
   renderToStaticMarkup(
     <AddItemForm
@@ -44,7 +47,15 @@ describe('AddItemForm', () => {
 
   it('chaque champ a un label visible relié à son contrôle', () => {
     const html = render()
-    for (const label of ['Code-barres (facultatif)', 'Nom', 'Quantité', 'Unité', 'Emplacement', 'Date limite (facultative)', 'Type de date']) {
+    for (const label of [
+      'Code-barres (facultatif)',
+      'Nom',
+      'Quantité',
+      'Unité',
+      'Emplacement',
+      'Date limite (facultative)',
+      'Type de date',
+    ]) {
       const id = controlIdOf(html, label)
       expect(id, label).toBeDefined()
       expect(html).toContain(`id="${id}"`)
@@ -91,6 +102,20 @@ describe('AddItemForm', () => {
 
   it('région role="status" (<output>, rôle implicite) présente dès l’ouverture, vide', () => {
     expect(render()).toMatch(/<output class="add-item-form__status"><\/output>/)
+  })
+
+  it('vignette de repli md à l’emplacement par défaut, décorative, sans <img>', () => {
+    const html = render()
+    expect(html).toMatch(/<span class="product-photo product-photo--fallback" data-size="md" data-location="frigo">/)
+    expect(html).toMatch(/<svg class="product-photo__icon" aria-hidden="true"/)
+    expect(html).not.toContain('<img')
+  })
+
+  it('aucune image distante à l’ouverture : l’URL Open Food Facts n’est jamais affichée', () => {
+    // L’état « produit trouvé » exige un DOM : il est couvert en e2e (aucune requête avant « Enregistrer »).
+    const html = render()
+    expect(html).not.toContain('<img')
+    expect(html).not.toContain('openfoodfacts')
   })
 
   it('sans adaptateur de scan, pas de bouton « Scanner »', () => {

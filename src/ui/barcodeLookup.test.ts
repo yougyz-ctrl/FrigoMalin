@@ -25,7 +25,11 @@ const EMPTY: AddItemValues = {
   barcode: '',
 }
 
-const FOUND: OffLookupResult = { kind: 'trouve', name: 'Nutella', imageUrl: 'https://images.openfoodfacts.org/images/products/x.jpg' }
+const FOUND: OffLookupResult = {
+  kind: 'trouve',
+  name: 'Nutella',
+  imageUrl: 'https://images.openfoodfacts.org/images/products/x.jpg',
+}
 
 describe('scanFollowUp', () => {
   it('code détecté → recherche Open Food Facts avec ce code', () => {

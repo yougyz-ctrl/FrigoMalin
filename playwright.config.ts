@@ -13,8 +13,11 @@ export default defineConfig({
     viewport: { width: 360, height: 740 },
   },
   webServer: {
-    command: `npm run build && npm run preview -- --port ${PORT} --strictPort`,
+    // En CI, le workflow a déjà construit dist (avec 404.html) : on teste exactement ce qui sera publié (ADR-0010).
+    command: process.env.CI
+      ? `npm run preview -- --port ${PORT} --strictPort`
+      : `npm run build && npm run preview -- --port ${PORT} --strictPort`,
     url: BASE_URL,
-    reuseExistingServer: true,
+    reuseExistingServer: !process.env.CI,
   },
 })

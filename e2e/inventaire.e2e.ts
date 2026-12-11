@@ -92,7 +92,9 @@ test.describe('Inventaire', () => {
       await expect(cards(page).getByText('OK', { exact: true })).toBeVisible()
     })
 
-    test('ADR-0005 : DLC à J « À consommer vite », puis « Périmé » au retour au premier plan à J+1', async ({ page }) => {
+    test('ADR-0005 : DLC à J « À consommer vite », puis « Périmé » au retour au premier plan à J+1', async ({
+      page,
+    }) => {
       const yaourt = page.getByRole('article', { name: 'Yaourt nature' })
       await expect(yaourt.getByText('À consommer vite', { exact: true })).toBeVisible()
 
@@ -135,7 +137,9 @@ test.describe('Inventaire', () => {
       }
     })
 
-    test('clavier : Tab traverse « Ajouter » et les 4 puces puis atteint ⋯, Entrée ouvre, Échap referme', async ({ page }) => {
+    test('clavier : Tab traverse « Ajouter » et les 4 puces puis atteint ⋯, Entrée ouvre, Échap referme', async ({
+      page,
+    }) => {
       // Première carte après tri : le lait périmé. « Ajouter » (en-tête) précède les puces.
       const more = page.getByRole('button', { name: "Plus d'actions pour Lait demi-écrémé" })
       await page.keyboard.press('Tab')

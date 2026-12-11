@@ -1,9 +1,11 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { createBrowserImageResizer } from '../data/imageResizer'
 import { createBrowserOpenFoodFactsClient } from '../data/openFoodFacts'
 import { createRepositories } from '../data/repositories'
 import { createLocalClock, TodayProvider } from './clock'
 import { createBrowserScanner } from './scanner'
+import { ServiceWorkerProvider } from './ServiceWorkerProvider'
 import './tokens.css'
 import './index.css'
 import App from './App.tsx'
@@ -11,14 +13,19 @@ import App from './App.tsx'
 // Racine de composition : crée l'horloge (ADR-0005, A2) et les dépôts (ADR-0004, décision 2),
 // puis les injecte. Aucun composant ne lit l'horloge ni l'instance db lui-même.
 const clock = createLocalClock()
-const { stock } = createRepositories()
+// Client Open Food Facts (ADR-0006 §1) : seul appel réseau, injecté comme le dépôt.
+const products = createBrowserOpenFoodFactsClient()
+// Photos (ADR-0006 §2-4) : le client télécharge, le réducteur réduit, saveData épargne le forfait.
+const { stock, photos } = createRepositories({
+  client: products,
+  resizer: createBrowserImageResizer(),
+  saveData: () => navigator.connection?.saveData === true,
+})
 // Identifiant d'aliment injecté (createStockItem le reçoit) ; randomUUID : contexte sécurisé
 // garanti (HTTPS sur GitHub Pages, localhost en développement).
 const newId = () => crypto.randomUUID()
 // Adaptateur de scan (ADR-0007 §6) : seul accès à la caméra ; aucun composant n'y touche directement.
 const scanner = createBrowserScanner()
-// Client Open Food Facts (ADR-0006 §1) : seul appel réseau, injecté comme le dépôt.
-const products = createBrowserOpenFoodFactsClient()
 
 async function start() {
   // Développement uniquement : `?seed` charge le jeu de test, qui REMPLACE les données locales.
@@ -38,9 +45,11 @@ async function start() {
 
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
-      <TodayProvider clock={clock}>
-        <App stock={stock} newId={newId} products={products} scanner={scanner} />
-      </TodayProvider>
+      <ServiceWorkerProvider>
+        <TodayProvider clock={clock}>
+          <App stock={stock} newId={newId} photos={photos} products={products} scanner={scanner} />
+        </TodayProvider>
+      </ServiceWorkerProvider>
     </StrictMode>,
   )
 }

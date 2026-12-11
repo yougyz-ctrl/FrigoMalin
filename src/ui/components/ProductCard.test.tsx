@@ -130,7 +130,7 @@ describe('ProductCard', () => {
       }
     })
 
-    it("pas de role=\"menu\" (modèle disclosure) ni d'emplacement dans la méta", () => {
+    it('pas de role="menu" (modèle disclosure) ni d\'emplacement dans la méta', () => {
       const html = render()
       expect(html).not.toContain('role="menu"')
       expect(html).not.toContain('product-card__location')
@@ -159,12 +159,9 @@ describe('ProductCard', () => {
       expect(render({ item, variant: 'to-consume', freshness: 'ddm-dépassée' })).toContain(HINT)
     })
 
-    it.each(FRESHNESS_STATUSES.filter((s) => s !== 'ddm-dépassée'))(
-      'statut « %s » → pas d’aide DDM',
-      (freshness) => {
-        expect(render({ variant: 'to-consume', freshness })).not.toContain(HINT)
-      },
-    )
+    it.each(FRESHNESS_STATUSES.filter((s) => s !== 'ddm-dépassée'))('statut « %s » → pas d’aide DDM', (freshness) => {
+      expect(render({ variant: 'to-consume', freshness })).not.toContain(HINT)
+    })
 
     it('variante inventory : pas d’aide DDM, même DDM dépassée', () => {
       expect(render({ freshness: 'ddm-dépassée' })).not.toContain(HINT)
@@ -199,7 +196,9 @@ describe('ProductCard', () => {
 
   it.each([2, 3] as const)('headingLevel %s → <h%s> relié par aria-labelledby', (level) => {
     const html = render({ headingLevel: level })
-    expect(html).toContain('<article class="product-card__body" data-variant="inventory" aria-labelledby="item-abc-name">')
+    expect(html).toContain(
+      '<article class="product-card__body" data-variant="inventory" aria-labelledby="item-abc-name">',
+    )
     expect(html).toContain(`<h${level} id="item-abc-name" class="product-card__name">Yaourt nature</h${level}>`)
   })
 
@@ -216,6 +215,8 @@ describe('ProductCard', () => {
   it('sans photoSrc → aucune <img>, vignette de repli masquée', () => {
     const html = render()
     expect(html).not.toContain('<img')
-    expect(html).toMatch(/class="product-photo product-photo--fallback"[^>]*data-location="frigo"><svg[^>]*aria-hidden="true"/)
+    expect(html).toMatch(
+      /class="product-photo product-photo--fallback"[^>]*data-location="frigo"><svg[^>]*aria-hidden="true"/,
+    )
   })
 })

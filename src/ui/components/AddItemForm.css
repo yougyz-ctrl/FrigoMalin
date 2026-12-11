@@ -159,3 +159,54 @@
     background: var(--color-primary-soft);
   }
 }
+
+/* Zones de regroupement (spec bureau §4) : même rythme vertical que le formulaire. */
+.add-item-form__scan-zone,
+.add-item-form__details {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+  align-content: start;
+}
+
+/* Vignette D29 à gauche du nom ; à la ligne si le champ devient trop étroit (360 px). */
+.add-item-form__name-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.add-item-form__name-row > .add-item-form__field {
+  flex: 1 1 12rem;
+}
+
+/* Pendant le scan : 1 colonne bornée, quelle que soit la largeur. */
+@media (min-width: 768px) {
+  .add-item-form {
+    max-width: 40rem;
+  }
+
+  .add-item-form__actions {
+    justify-content: flex-start;
+  }
+
+  .add-item-form__submit,
+  .add-item-form__cancel {
+    flex: 0 0 auto;
+    min-width: 10rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .add-item-form:not([data-scanning='true']) {
+    max-width: none;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: var(--space-6);
+    padding: var(--space-6);
+  }
+
+  .add-item-form:not([data-scanning='true']) .add-item-form__header {
+    grid-column: 1 / -1;
+  }
+}

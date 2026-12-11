@@ -1,5 +1,6 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState, type ComponentProps } from 'react'
 import type { OpenFoodFactsClient } from '../data/openFoodFacts'
+import type { PhotoRepository } from '../data/photos'
 import type { StockRepository } from '../data/stockRepository'
 import { freshnessOf, sortByUrgency } from '../domain/freshness'
 import type { StockItem, StorageLocation } from '../domain/types'
@@ -7,6 +8,10 @@ import { useToday } from './clock'
 import { AddItemForm } from './components/AddItemForm'
 import { LocationFilter } from './components/LocationFilter'
 import { ProductCard } from './components/ProductCard'
+import { startPhotoImport } from './itemPhoto'
+import { StatusBanners } from './StatusBanners'
+import { useItemPhoto } from './useItemPhoto'
+import { useOnline } from './useOnline'
 import { LOCATION_DISPLAY } from './locations'
 import type { Scanner } from './scanner'
 import './App.css'
@@ -17,19 +22,18 @@ const noop = () => {}
 /** Message d'écran vide selon le filtre (docs/mvp.md §1 : message clair pour chaque écran vide). */
 const EMPTY_MESSAGE: Record<StorageLocation, string> = {
   frigo: 'Rien dans le frigo pour l’instant.',
-  'congélateur': 'Rien dans le congélateur pour l’instant.',
+  congélateur: 'Rien dans le congélateur pour l’instant.',
   placard: 'Rien dans le placard pour l’instant.',
 }
 const EMPTY_ALL = 'Ton inventaire est vide pour l’instant.'
 
-type Load =
-  | { state: 'loading' }
-  | { state: 'ready'; items: StockItem[] }
-  | { state: 'error' }
+type Load = { state: 'loading' } | { state: 'ready'; items: StockItem[] } | { state: 'error' }
 
 type AppProps = {
   /** Injecté par main.tsx : l'UI ne voit jamais l'instance db (ADR-0001, ADR-0004). */
   stock: StockRepository
+  /** Dépôt des photos (ADR-0006), injecté par main.tsx. */
+  photos: PhotoRepository
   /** Fabrique d'identifiant injectée par main.tsx : le domaine n'en génère pas (createStockItem). */
   newId: () => StockItem['id']
   /** Client Open Food Facts injecté par main.tsx (ADR-0006 §1), comme le dépôt : remplaçable en test. */
@@ -41,14 +45,28 @@ type AppProps = {
 // add (Material Icons, Apache 2.0)
 const ADD_ICON_PATH = 'M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z'
 
+type InventoryCardProps = ComponentProps<typeof ProductCard> & {
+  photos: PhotoRepository
+  photoRevision: number
+}
+
+/** Branche la photo (hook) sur la carte : un hook par aliment, donc un composant par aliment. */
+function InventoryCard({ photos, photoRevision, ...card }: InventoryCardProps) {
+  const photoSrc = useItemPhoto(photos, card.item.id, photoRevision)
+  return <ProductCard {...card} photoSrc={photoSrc} />
+}
+
 /** Écran Inventaire : aliments en stock, filtrés par emplacement, triés par urgence (M2). */
-function App({ stock, newId, products, scanner }: AppProps) {
+function App({ stock, photos, newId, products, scanner }: AppProps) {
   const today = useToday()
+  const online = useOnline()
   const [filter, setFilter] = useState<StorageLocation | undefined>(undefined)
   const [load, setLoad] = useState<Load>({ state: 'loading' })
   // Incrémenté après chaque écriture : relit la base plutôt que de deviner l'état local.
   const [version, setVersion] = useState(0)
   const reload = () => setVersion((v) => v + 1)
+  // Révision par aliment, incrémentée quand son import de photo se termine (useItemPhoto).
+  const [photoRevisions, setPhotoRevisions] = useState<Record<string, number>>({})
 
   const formId = useId()
   const dialogTitleId = useId()
@@ -77,10 +95,7 @@ function App({ stock, newId, products, scanner }: AppProps) {
   }, [stock, filter, version])
 
   // Tri et statuts recalculés quand J change (retour au premier plan le lendemain, ADR-0005).
-  const items = useMemo(
-    () => (load.state === 'ready' ? sortByUrgency(load.items, today) : []),
-    [load, today],
-  )
+  const items = useMemo(() => (load.state === 'ready' ? sortByUrgency(load.items, today) : []), [load, today])
 
   // showModal : piège de focus, Échap et fond inerte natifs (M3, suppression avec confirmation).
   useEffect(() => {
@@ -94,10 +109,14 @@ function App({ stock, newId, products, scanner }: AppProps) {
   }
 
   /** Rejette si l'écriture échoue : le formulaire, resté ouvert, affiche alors le message. */
-  async function handleAdd(item: StockItem) {
+  async function handleAdd(item: StockItem, imageUrl?: string) {
     await stock.add(item)
     closeForm()
     reload()
+    // Sans attendre (ADR-0006 §2) : l'aliment est déjà affiché ; sa carte relit la photo à l'arrivée.
+    startPhotoImport(photos, item.id, imageUrl, () =>
+      setPhotoRevisions((current) => ({ ...current, [item.id]: (current[item.id] ?? 0) + 1 })),
+    )
   }
 
   function askDelete(id: StockItem['id']) {
@@ -137,6 +156,11 @@ function App({ stock, newId, products, scanner }: AppProps) {
 
   return (
     <main className="app">
+      <StatusBanners
+        online={online}
+        onManualEntry={() => setAdding(true)}
+        onUpdateDismissed={() => headingRef.current?.focus()}
+      />
       <div className="app__header">
         {/* tabIndex -1 : cible du focus après une suppression, sans entrer dans l'ordre de tabulation. */}
         <h1 ref={headingRef} tabIndex={-1}>
@@ -184,8 +208,10 @@ function App({ stock, newId, products, scanner }: AppProps) {
         {items.length > 0 && (
           <ul className="inventory__list">
             {items.map((item) => (
-              <ProductCard
+              <InventoryCard
                 key={item.id}
+                photos={photos}
+                photoRevision={photoRevisions[item.id] ?? 0}
                 item={item}
                 freshness={freshnessOf(item, today)}
                 variant="inventory"
@@ -213,9 +239,7 @@ function App({ stock, newId, products, scanner }: AppProps) {
               Supprimer cet aliment ?
             </h2>
             {/* Supprimer n'écrit aucun mouvement (stockRepository.remove) : à distinguer de Jeter. */}
-            <p id={dialogTextId}>
-              « {pendingDelete.name} » sera retiré de l’inventaire, sans compter dans le bilan.
-            </p>
+            <p id={dialogTextId}>« {pendingDelete.name} » sera retiré de l’inventaire, sans compter dans le bilan.</p>
             {deleteFailed && (
               <p className="confirm-dialog__error" role="alert">
                 L’aliment n’a pas pu être supprimé. Réessaie dans un instant.

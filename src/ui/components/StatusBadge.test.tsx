@@ -5,7 +5,7 @@ import { StatusBadge } from './StatusBadge'
 
 // Cas de la spec (docs/design/spec-tokens-et-carte-produit.md §2.2, cas 1 et 2).
 const EXPECTED: Record<FreshnessStatus, { label: string; cssKey: string }> = {
-  'périmé': { label: 'Périmé', cssKey: 'expired' },
+  périmé: { label: 'Périmé', cssKey: 'expired' },
   'à-consommer-vite': { label: 'À consommer vite', cssKey: 'soon' },
   'ddm-dépassée': { label: 'Encore bon, à vérifier', cssKey: 'ddm' },
   ok: { label: 'OK', cssKey: 'ok' },

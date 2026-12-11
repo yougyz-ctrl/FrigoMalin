@@ -36,57 +36,100 @@
       "files": ["src/domain/**"],
       "excludeFiles": ["src/domain/**/*.test.ts"],
       "rules": {
-        "no-restricted-imports": ["error", {
-          "patterns": [
-            { "regex": "^[^.]", "message": "src/domain est pur : aucun paquet (ni dexie, ni react, ni autre). Voir ADR-0004." },
-            { "regex": "^\\.\\./", "message": "src/domain n'importe rien hors de src/domain. Voir ADR-0004." }
-          ]
-        }],
-        "no-restricted-globals": ["error", "fetch", "XMLHttpRequest", "indexedDB", "localStorage", "sessionStorage", "window", "document", "navigator"]
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^[^.]",
+                "message": "src/domain est pur : aucun paquet (ni dexie, ni react, ni autre). Voir ADR-0004."
+              },
+              { "regex": "^\\.\\./", "message": "src/domain n'importe rien hors de src/domain. Voir ADR-0004." }
+            ]
+          }
+        ],
+        "no-restricted-globals": [
+          "error",
+          "fetch",
+          "XMLHttpRequest",
+          "indexedDB",
+          "localStorage",
+          "sessionStorage",
+          "window",
+          "document",
+          "navigator"
+        ]
       }
     },
     {
       "files": ["src/domain/**/*.test.ts"],
       "rules": {
-        "no-restricted-imports": ["error", {
-          "patterns": [
-            { "regex": "^(dexie|dexie-react-hooks|react|react-dom)(/|$)", "message": "Les tests du domaine n'utilisent ni Dexie ni React. Voir ADR-0004." },
-            { "regex": "^\\.\\./", "message": "Les tests du domaine n'importent rien hors de src/domain. Voir ADR-0004." }
-          ]
-        }]
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^(dexie|dexie-react-hooks|react|react-dom)(/|$)",
+                "message": "Les tests du domaine n'utilisent ni Dexie ni React. Voir ADR-0004."
+              },
+              {
+                "regex": "^\\.\\./",
+                "message": "Les tests du domaine n'importent rien hors de src/domain. Voir ADR-0004."
+              }
+            ]
+          }
+        ]
       }
     },
     {
       "files": ["src/data/**"],
       "rules": {
-        "no-restricted-imports": ["error", {
-          "patterns": [
-            { "regex": "^(react|react-dom)(/|$)", "message": "React reste dans src/ui ; data expose des promesses, pas des hooks (ADR-0002)." },
-            { "regex": "^(\\.\\./)+ui([./]|$)", "message": "src/data ne dépend pas de l'UI (ADR-0004)." }
-          ]
-        }]
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^(react|react-dom)(/|$)",
+                "message": "React reste dans src/ui ; data expose des promesses, pas des hooks (ADR-0002)."
+              },
+              { "regex": "^(\\.\\./)+ui([./]|$)", "message": "src/data ne dépend pas de l'UI (ADR-0004)." }
+            ]
+          }
+        ]
       }
     },
     {
       "files": ["src/ui/**"],
       "rules": {
-        "no-restricted-imports": ["error", {
-          "patterns": [
-            { "regex": "^(dexie|dexie-react-hooks)(/|$)", "message": "Dexie reste dans src/data (ADR-0001)." },
-            { "regex": "(^|/)data/db(\\.ts)?$", "message": "L'UI passe par les dépôts, jamais par l'instance db (ADR-0001)." }
-          ]
-        }]
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              { "regex": "^(dexie|dexie-react-hooks)(/|$)", "message": "Dexie reste dans src/data (ADR-0001)." },
+              {
+                "regex": "(^|/)data/db(\\.ts)?$",
+                "message": "L'UI passe par les dépôts, jamais par l'instance db (ADR-0001)."
+              }
+            ]
+          }
+        ]
       }
     },
     {
       "files": ["src/**"],
       "excludeFiles": ["src/domain/**", "src/data/**", "src/ui/**"],
       "rules": {
-        "no-restricted-imports": ["error", {
-          "patterns": [
-            { "regex": "^(react|react-dom|dexie|dexie-react-hooks)(/|$)", "message": "Fichier hors couche : le ranger dans src/domain, src/data ou src/ui (ADR-0004)." }
-          ]
-        }]
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^(react|react-dom|dexie|dexie-react-hooks)(/|$)",
+                "message": "Fichier hors couche : le ranger dans src/domain, src/data ou src/ui (ADR-0004)."
+              }
+            ]
+          }
+        ]
       }
     }
   ]

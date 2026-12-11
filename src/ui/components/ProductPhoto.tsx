@@ -48,13 +48,7 @@ export function ProductPhoto({ src, alt, location, size = 'sm' }: ProductPhotoPr
   // Repli décoratif : le nom est écrit dans la carte, l'emplacement dans le filtre ou la méta.
   return (
     <span className="product-photo product-photo--fallback" data-size={size} data-location={location}>
-      <svg
-        className="product-photo__icon"
-        aria-hidden="true"
-        focusable="false"
-        viewBox="0 0 24 24"
-        fill="currentColor"
-      >
+      <svg className="product-photo__icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="currentColor">
         <path d={LOCATION_DISPLAY[location].iconPath} />
       </svg>
     </span>
