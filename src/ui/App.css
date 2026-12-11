@@ -1,0 +1,130 @@
+.app {
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-4);
+}
+
+@media (min-width: 768px) {
+  .app {
+    padding: var(--space-8);
+  }
+}
+
+.inventory {
+  margin-top: var(--space-6);
+}
+
+.inventory__list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.app__filter {
+  margin-top: var(--space-4);
+}
+
+/* États vide et erreur : texte secondaire, marge haute des états vides (spec §1.4). */
+.inventory__message {
+  padding-top: var(--space-8);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+/* En-tête : titre et « Ajouter » sur une ligne ; le bouton passe dessous si la place manque. */
+.app__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+/* Bouton « Ajouter » (spec §1.4 et §1.6) : pilule, ombre relevée, --color-on-primary sur --color-primary (6,46:1). */
+.app__add {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap-min);
+  min-width: var(--tap-min);
+  padding: 0 var(--space-6) 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+  box-shadow: var(--shadow-raised);
+  cursor: pointer;
+}
+
+.app__add svg {
+  flex: none;
+  width: var(--icon-md);
+  height: var(--icon-md);
+}
+
+.app__form {
+  margin-top: var(--space-4);
+}
+
+/* Confirmation de suppression : <dialog> modal natif, largeur bornée pour 360 px. */
+.confirm-dialog {
+  width: min(calc(100% - 2 * var(--space-4)), 28rem);
+  padding: var(--space-6) var(--space-4) var(--space-4);
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-raised);
+}
+
+.confirm-dialog p {
+  margin-top: var(--space-2);
+  overflow-wrap: anywhere;
+}
+
+.confirm-dialog__title {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+}
+
+.confirm-dialog__error {
+  font-weight: var(--font-weight-medium);
+}
+
+.confirm-dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+}
+
+/* Ni rouge ni bouton « danger » (spec §1.1, ton sans culpabilité) : deux boutons de même poids. */
+.confirm-dialog__actions button {
+  flex: 1 1 7rem;
+  min-height: var(--tap-min);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-md);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-primary);
+  background: var(--color-surface);
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .app__add:hover {
+    background: var(--color-primary-hover);
+  }
+
+  .confirm-dialog__actions button:hover {
+    background: var(--color-primary-soft);
+  }
+}

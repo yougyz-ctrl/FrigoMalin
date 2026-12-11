@@ -1,0 +1,117 @@
+/* AddItemForm : uniquement des jetons var(--…) de tokens.css, aucune couleur littérale. */
+.add-item-form {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.add-item-form__title {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+}
+
+.add-item-form__field {
+  display: grid;
+  gap: var(--space-1);
+  /* Grille : sans min-width 0, un input date ou un select long élargirait la page à 360 px. */
+  min-width: 0;
+}
+
+.add-item-form__field label {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+}
+
+/* Quantité et unité côte à côte : elles se lisent ensemble (« 200 g »). */
+.add-item-form__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+/* Champs : bordure --color-border (4,25:1 sur surface, spec §1.3), cible ≥ 48 px. */
+.add-item-form input,
+.add-item-form select {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--tap-min);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font: inherit;
+  color: var(--color-text);
+  background: var(--color-surface);
+}
+
+/* Champ refusé : bordure plus épaisse, en plus du message et de l'icône (jamais la seule couleur). */
+.add-item-form [aria-invalid='true'] {
+  border-width: 2px;
+  border-color: var(--color-text);
+}
+
+/* Pas de rouge (spec §1.1) : texte principal et icône neutre. */
+.add-item-form__error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text);
+}
+
+.add-item-form__error svg {
+  flex: none;
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+  margin-top: 2px;
+}
+
+.add-item-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.add-item-form__submit,
+.add-item-form__cancel {
+  flex: 1 1 8rem;
+  min-height: var(--tap-min);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-md);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+}
+
+/* Bouton principal : --color-on-primary sur --color-primary (6,46:1). */
+.add-item-form__submit {
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+}
+
+.add-item-form__submit:disabled {
+  cursor: progress;
+}
+
+/* Bouton secondaire : --color-primary sur --color-surface (6,46:1). */
+.add-item-form__cancel {
+  color: var(--color-primary);
+  background: var(--color-surface);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .add-item-form__submit:hover {
+    background: var(--color-primary-hover);
+  }
+
+  .add-item-form__cancel:hover {
+    background: var(--color-primary-soft);
+  }
+}
