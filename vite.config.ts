@@ -12,5 +12,7 @@ export default defineConfig({
     env: { TZ: 'Europe/Paris' },
     // Vitest vide le CSS par défaut, même importé en ?raw : tokens.test.ts et BadgeUrgence.test.tsx (cas 10) lisent le vrai CSS.
     css: { include: [/tokens\.css/, /BadgeUrgence\.css/] },
+    // Filet anti-réseau : fetch global remplacé par une fonction qui lève (lab 4.3, lot 0).
+    setupFiles: ['./src/test-setup.ts'],
   },
 })
