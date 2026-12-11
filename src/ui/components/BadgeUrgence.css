@@ -1,0 +1,22 @@
+/* BadgeUrgence : uniquement des jetons var(--…) de tokens.css, aucune couleur littérale.
+   Style neutre (spec §2.4) : aucune couleur de statut, pour ne pas doubler StatusBadge. */
+.badge-urgence {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--badge-gap);
+  padding: var(--space-1) var(--badge-pad-x);
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  white-space: nowrap;
+}
+
+.badge-urgence__icon {
+  inline-size: var(--icon-sm);
+  block-size: var(--icon-sm);
+  flex: none;
+}

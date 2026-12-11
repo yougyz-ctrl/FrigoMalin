@@ -1,0 +1,42 @@
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--badge-gap);
+  padding: var(--space-1) var(--badge-pad-x);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  white-space: nowrap;
+}
+
+.status-badge__icon {
+  flex: none;
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+}
+
+.status-badge[data-status='expired'] {
+  color: var(--status-expired-fg);
+  background: var(--status-expired-bg);
+}
+
+.status-badge[data-status='soon'] {
+  color: var(--status-soon-fg);
+  background: var(--status-soon-bg);
+}
+
+.status-badge[data-status='ddm'] {
+  color: var(--status-ddm-fg);
+  background: var(--status-ddm-bg);
+}
+
+.status-badge[data-status='ok'] {
+  color: var(--status-ok-fg);
+  background: var(--status-ok-bg);
+}
+
+.status-badge[data-status='nodate'] {
+  color: var(--status-nodate-fg);
+  background: var(--status-nodate-bg);
+}

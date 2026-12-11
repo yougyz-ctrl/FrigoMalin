@@ -1,0 +1,45 @@
+/* ProductPhoto : uniquement des jetons var(--…) de tokens.css, aucune couleur littérale. */
+.product-photo {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--thumb-size-sm);
+  height: var(--thumb-size-sm);
+  overflow: hidden;
+  border-radius: var(--thumb-radius);
+}
+
+.product-photo[data-size='md'] {
+  width: var(--thumb-size-md);
+  height: var(--thumb-size-md);
+}
+
+/* Contour décoratif : détache une photo sur fond blanc de la carte blanche. */
+.product-photo:not(.product-photo--fallback) {
+  border: 1px solid var(--color-divider);
+}
+
+.product-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.product-photo--fallback {
+  color: var(--color-thumb-fallback-fg);
+  background: var(--color-thumb-fallback-bg);
+}
+
+.product-photo__icon {
+  width: var(--icon-md);
+  height: var(--icon-md);
+}
+
+.product-photo[data-size='md'] .product-photo__icon {
+  /* 32 px : pas de jeton d'icône à cette taille dans la spec (§2.3). */
+  width: calc(var(--icon-md) * 4 / 3);
+  height: calc(var(--icon-md) * 4 / 3);
+}

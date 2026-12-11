@@ -1,0 +1,93 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["react", "typescript", "oxc", "jsx-a11y"],
+  "options": { "denyWarnings": true },
+  "rules": {
+    "react/rules-of-hooks": "error",
+    "react/only-export-components": ["warn", { "allowConstantExport": true }],
+
+    "typescript/no-explicit-any": "error",
+    "typescript/ban-ts-comment": "error",
+    "typescript/consistent-type-assertions": ["error", { "assertionStyle": "never" }],
+
+    "jsx-a11y/alt-text": "error",
+    "jsx-a11y/anchor-has-content": "error",
+    "jsx-a11y/anchor-is-valid": "error",
+    "jsx-a11y/aria-props": "error",
+    "jsx-a11y/aria-proptypes": "error",
+    "jsx-a11y/aria-role": "error",
+    "jsx-a11y/aria-unsupported-elements": "error",
+    "jsx-a11y/autocomplete-valid": "error",
+    "jsx-a11y/click-events-have-key-events": "error",
+    "jsx-a11y/heading-has-content": "error",
+    "jsx-a11y/interactive-supports-focus": "error",
+    "jsx-a11y/label-has-associated-control": "error",
+    "jsx-a11y/no-aria-hidden-on-focusable": "error",
+    "jsx-a11y/no-autofocus": "error",
+    "jsx-a11y/no-noninteractive-tabindex": "error",
+    "jsx-a11y/no-redundant-roles": "error",
+    "jsx-a11y/no-static-element-interactions": "error",
+    "jsx-a11y/role-has-required-aria-props": "error",
+    "jsx-a11y/role-supports-aria-props": "error",
+    "jsx-a11y/tabindex-no-positive": "error"
+  },
+  "overrides": [
+    {
+      "files": ["src/domain/**"],
+      "excludeFiles": ["src/domain/**/*.test.ts"],
+      "rules": {
+        "no-restricted-imports": ["error", {
+          "patterns": [
+            { "regex": "^[^.]", "message": "src/domain est pur : aucun paquet (ni dexie, ni react, ni autre). Voir ADR-0004." },
+            { "regex": "^\\.\\./", "message": "src/domain n'importe rien hors de src/domain. Voir ADR-0004." }
+          ]
+        }],
+        "no-restricted-globals": ["error", "fetch", "XMLHttpRequest", "indexedDB", "localStorage", "sessionStorage", "window", "document", "navigator"]
+      }
+    },
+    {
+      "files": ["src/domain/**/*.test.ts"],
+      "rules": {
+        "no-restricted-imports": ["error", {
+          "patterns": [
+            { "regex": "^(dexie|dexie-react-hooks|react|react-dom)(/|$)", "message": "Les tests du domaine n'utilisent ni Dexie ni React. Voir ADR-0004." },
+            { "regex": "^\\.\\./", "message": "Les tests du domaine n'importent rien hors de src/domain. Voir ADR-0004." }
+          ]
+        }]
+      }
+    },
+    {
+      "files": ["src/data/**"],
+      "rules": {
+        "no-restricted-imports": ["error", {
+          "patterns": [
+            { "regex": "^(react|react-dom)(/|$)", "message": "React reste dans src/ui ; data expose des promesses, pas des hooks (ADR-0002)." },
+            { "regex": "^(\\.\\./)+ui([./]|$)", "message": "src/data ne dépend pas de l'UI (ADR-0004)." }
+          ]
+        }]
+      }
+    },
+    {
+      "files": ["src/ui/**"],
+      "rules": {
+        "no-restricted-imports": ["error", {
+          "patterns": [
+            { "regex": "^(dexie|dexie-react-hooks)(/|$)", "message": "Dexie reste dans src/data (ADR-0001)." },
+            { "regex": "(^|/)data/db(\\.ts)?$", "message": "L'UI passe par les dépôts, jamais par l'instance db (ADR-0001)." }
+          ]
+        }]
+      }
+    },
+    {
+      "files": ["src/**"],
+      "excludeFiles": ["src/domain/**", "src/data/**", "src/ui/**"],
+      "rules": {
+        "no-restricted-imports": ["error", {
+          "patterns": [
+            { "regex": "^(react|react-dom|dexie|dexie-react-hooks)(/|$)", "message": "Fichier hors couche : le ranger dans src/domain, src/data ou src/ui (ADR-0004)." }
+          ]
+        }]
+      }
+    }
+  ]
+}
