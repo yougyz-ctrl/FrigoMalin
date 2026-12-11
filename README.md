@@ -77,6 +77,7 @@ Principes du projet :
 - [docs/architecture.md](docs/architecture.md) : vue d'architecture.
 - [docs/adr/](docs/adr/) : décisions d'architecture (stockage, framework, routage, linter, horloge, photo, détection du code-barres).
 - [docs/design/](docs/design/) : jetons de design et spécification des composants.
+- [design/stitch/](design/stitch/) : captures des maquettes Google Stitch (4 écrans, mobile et web). La référence pour le code reste la spécification de `docs/design/`.
 
 ## Développement avec Claude Code
 
