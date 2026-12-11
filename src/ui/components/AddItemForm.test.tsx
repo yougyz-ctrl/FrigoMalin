@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
+import type { OpenFoodFactsClient } from '../../data/openFoodFacts'
 import { DATE_KINDS, STORAGE_LOCATIONS, UNITS } from '../../domain/types'
 import { DATE_KIND_TITLE } from '../format'
 import { LOCATION_DISPLAY } from '../locations'
@@ -9,9 +10,17 @@ import { AddItemForm } from './AddItemForm'
 // enregistrement) est couverte par e2e/ajout-suppression.e2e.ts : pas de DOM simulé dans Vitest.
 const TODAY = '2026-12-11'
 const noop = () => {}
+// Client injecté : le rendu ne doit jamais lancer de recherche (aucune requête sans action).
+const products: OpenFoodFactsClient = { lookup: () => Promise.reject(new Error('non appelé au rendu')) }
 const render = () =>
   renderToStaticMarkup(
-    <AddItemForm today={TODAY} newId={() => 'id-1'} onSubmit={() => Promise.resolve()} onCancel={noop} />,
+    <AddItemForm
+      today={TODAY}
+      newId={() => 'id-1'}
+      products={products}
+      onSubmit={() => Promise.resolve()}
+      onCancel={noop}
+    />,
   )
 
 /** id du contrôle relié au label de texte `text`, ou undefined. */
@@ -35,7 +44,7 @@ describe('AddItemForm', () => {
 
   it('chaque champ a un label visible relié à son contrôle', () => {
     const html = render()
-    for (const label of ['Nom', 'Quantité', 'Unité', 'Emplacement', 'Date limite (facultative)', 'Type de date']) {
+    for (const label of ['Code-barres (facultatif)', 'Nom', 'Quantité', 'Unité', 'Emplacement', 'Date limite (facultative)', 'Type de date']) {
       const id = controlIdOf(html, label)
       expect(id, label).toBeDefined()
       expect(html).toContain(`id="${id}"`)
@@ -70,5 +79,21 @@ describe('AddItemForm', () => {
     const html = render()
     expect(html).toMatch(/<button type="submit"[^>]*>Enregistrer<\/button>/)
     expect(html).toMatch(/<button type="button"[^>]*>Annuler<\/button>/)
+  })
+
+  it('code-barres : clavier numérique et bouton « Rechercher » qui n’envoie pas le formulaire', () => {
+    const html = render()
+    const id = controlIdOf(html, 'Code-barres (facultatif)')
+    const input = new RegExp(`<input[^>]*id="${id}"[^>]*>`).exec(html)?.[0] ?? ''
+    expect(input).toMatch(/inputmode="numeric"/i)
+    expect(html).toMatch(/<button type="button"[^>]*>Rechercher<\/button>/)
+  })
+
+  it('région role="status" (<output>, rôle implicite) présente dès l’ouverture, vide', () => {
+    expect(render()).toMatch(/<output class="add-item-form__status"><\/output>/)
+  })
+
+  it('sans adaptateur de scan, pas de bouton « Scanner »', () => {
+    expect(render()).not.toContain('>Scanner<')
   })
 })

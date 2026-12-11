@@ -68,4 +68,16 @@ describe('createStockItem', () => {
       reason: 'type-sans-date',
     });
   });
+
+  // M1 : le code-barres scanné ou saisi est conservé dans l'aliment.
+  it('code-barres → conservé, nettoyé des espaces', () => {
+    const result = createStockItem({ ...draft, barcode: ' 3017620422003 ' }, 'id', TODAY);
+    expect(result.ok && result.item.barcode).toBe('3017620422003');
+  });
+
+  it.each([undefined, '', '   '])('code-barres absent ou vide (%j) → propriété absente', (barcode) => {
+    const result = createStockItem({ ...draft, barcode }, 'id', TODAY);
+    expect(result.ok).toBe(true);
+    expect(result.ok && 'barcode' in result.item).toBe(false);
+  });
 });

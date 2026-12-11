@@ -13,6 +13,7 @@ const VALID: AddItemValues = {
   location: 'frigo',
   expiresOn: addDays(TODAY, 1),
   dateKind: 'DLC',
+  barcode: '',
 }
 
 /** Champ désigné par le refus du domaine pour une saisie donnée. */
@@ -37,6 +38,12 @@ describe('toDraft', () => {
     const draft = toDraft({ ...VALID, expiresOn: '', dateKind: '' })
     expect(draft.expiresOn).toBeUndefined()
     expect(draft.dateKind).toBeUndefined()
+  })
+
+  it('code-barres vide : absent ; sinon transmis au domaine, qui le nettoie', () => {
+    expect(toDraft(VALID).barcode).toBeUndefined()
+    expect(toDraft({ ...VALID, barcode: '   ' }).barcode).toBeUndefined()
+    expect(toDraft({ ...VALID, barcode: '3017620422003' }).barcode).toBe('3017620422003')
   })
 
   it('quantité vide ou illisible : NaN, que le domaine refuse', () => {

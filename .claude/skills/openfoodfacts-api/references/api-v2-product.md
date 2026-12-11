@@ -6,7 +6,7 @@ Le seul endpoint qu'utilise FrigoMalin. Tout ce qui suit a été observé sur le
 
 `GET https://world.openfoodfacts.org/api/v2/product/{code}?fields=product_name,product_name_fr,image_front_small_url`
 
-- `{code}` : les chiffres du code-barres tels que détectés (EAN-13, EAN-8, UPC-A à 12 chiffres). Ne le complète pas et ne le tronque pas : le serveur normalise lui-même, et la réponse renvoie le `code` retenu.
+- `{code}` : les chiffres du code-barres tels que détectés. Ne le complète pas et ne le tronque pas : le serveur normalise lui-même, et la réponse renvoie le `code` retenu (observé : `0000000000000` est renvoyé en `00000000`). *Non vérifié* : la liste exacte des formats acceptés (EAN-13, EAN-8 et UPC-A sont supposés).
 - `fields=` est **obligatoire** : sans lui, la réponse pèse plusieurs dizaines de Ko (forfait de Léa) ; avec lui, de 70 à 270 octets.
 - Ni clé d'API, ni authentification, ni cookie. CORS ouvert.
 
@@ -40,6 +40,6 @@ type OffProductResponse = {
 
 ## Ce qu'on ne fait pas
 
-- **`User-Agent` personnalisé** : la documentation d'Open Food Facts le demande, mais le navigateur ne laisse pas un `fetch` le modifier. Ne cherche pas à le contourner, et n'ajoute jamais de contact (M5).
+- **`User-Agent` personnalisé** : la documentation d'Open Food Facts le demanderait (*non vérifié* dans les captures), mais le navigateur ne laisse pas un `fetch` le modifier. Ne cherche pas à le contourner, et n'ajoute jamais de contact (M5).
 - **Autres endpoints** (recherche, `api/v0`, `api/v3`, écriture, Nutri-Score, quantité) : hors périmètre. Un champ de plus dans `fields=` demande un nouvel ADR, parce que le critère M5 n'autorise que ces trois champs.
-- **Limite de débit** : Open Food Facts limite les lectures de produits par minute. Un scan émet une seule requête ; ne relance jamais automatiquement (ADR-0006, point 3 tranché).
+- **Limite de débit** : Open Food Facts limiterait les lectures de produits par minute (*non vérifié* : ni le seuil ni la réponse en cas de dépassement n'ont été observés ; un 429 serait traité comme `indisponible`). Un scan émet une seule requête ; ne relance jamais automatiquement (ADR-0006, point 3 tranché).

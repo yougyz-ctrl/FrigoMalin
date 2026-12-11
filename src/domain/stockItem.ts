@@ -10,6 +10,8 @@ export type StockItemDraft = {
   location: StorageLocation;
   expiresOn?: IsoDate;
   dateKind?: DateKind;
+  /** Code-barres scanné ou saisi (M1) : facultatif, conservé dans l'aliment. */
+  barcode?: string;
 };
 
 export const STOCK_ITEM_REJECTIONS = [
@@ -47,11 +49,15 @@ export function createStockItem(
   else if (dateKind !== undefined) return { ok: false, reason: 'type-sans-date' };
   else expiry = {};
 
+  // Vide après nettoyage = absent : une saisie manuelle n'a pas de code-barres (types.ts).
+  const barcode = draft.barcode?.trim() ?? '';
+
   return {
     ok: true,
     item: {
       id,
       name,
+      ...(barcode === '' ? {} : { barcode }),
       quantity: draft.quantity,
       unit: draft.unit,
       location: draft.location,

@@ -9,6 +9,30 @@
   box-shadow: var(--shadow-card);
 }
 
+/* Titre et région de statut serrés : vide, la région n'ajoute qu'un petit écart. */
+.add-item-form__header {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.add-item-form__status {
+  font-size: var(--font-size-sm);
+  color: var(--color-text);
+  /* Nom venu d'Open Food Facts : un mot très long ne doit pas élargir la page à 360 px. */
+  overflow-wrap: anywhere;
+}
+
+/* Code-barres et « Rechercher » sur une ligne : le champ cède la place, le bouton garde son libellé. */
+.add-item-form__barcode {
+  display: flex;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.add-item-form__barcode input {
+  flex: 1 1 auto;
+}
+
 .add-item-form__title {
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-bold);
@@ -77,6 +101,8 @@
   gap: var(--space-3);
 }
 
+.add-item-form__search,
+.add-item-form__scan,
 .add-item-form__submit,
 .add-item-form__cancel {
   flex: 1 1 8rem;
@@ -96,6 +122,22 @@
   background: var(--color-primary);
 }
 
+/* « Rechercher » : largeur de son libellé, à côté du champ. */
+.add-item-form__search {
+  flex: none;
+}
+
+/* « Rechercher » et « Scanner » : boutons secondaires, comme « Annuler » (6,46:1). */
+.add-item-form__search,
+.add-item-form__scan {
+  color: var(--color-primary);
+  background: var(--color-surface);
+}
+
+.add-item-form__search:disabled {
+  cursor: progress;
+}
+
 .add-item-form__submit:disabled {
   cursor: progress;
 }
@@ -111,7 +153,9 @@
     background: var(--color-primary-hover);
   }
 
-  .add-item-form__cancel:hover {
+  .add-item-form__cancel:hover,
+  .add-item-form__search:hover,
+  .add-item-form__scan:hover {
     background: var(--color-primary-soft);
   }
 }

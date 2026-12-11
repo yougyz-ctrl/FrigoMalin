@@ -59,7 +59,7 @@ Délègue le code de `src/` à l'agent `dev-typescript`, lot par lot, et vérifi
   - `trouve` : `AddItemForm` s'ouvre prérempli avec le nom et `barcode`, sans écran intermédiaire. L'utilisateur choisit l'emplacement, saisit la date et valide, en 4 interactions au plus après la détection.
   - `inconnu` ou `indisponible` : le formulaire manuel s'ouvre avec le code conservé, et un message clair dans une région `role="status"`.
 - Autre issue du scan (non pris en charge, refusé, caméra indisponible) : formulaire manuel avec le message de l'ADR-0007 §7.
-- Le formulaire manuel propose un champ code-barres (`inputmode="numeric"`). Un code saisi et valide déclenche la même recherche.
+- Le formulaire manuel propose un champ code-barres (`inputmode="numeric"`) et un bouton « Rechercher ». Un code saisi et valide déclenche la même recherche et le même préremplissage que le scan. C'est le chemin principal sur iOS, sur Firefox, sur un PC sans caméra, et le seul testable sans caméra.
 - Le nom vient d'un tiers : il est affiché en texte React uniquement, jamais en HTML.
 - Utilise le skill `create-component` pour tout nouveau composant, et uniquement les jetons de `tokens.css`.
 
@@ -78,6 +78,12 @@ Délègue le code de `src/` à l'agent `dev-typescript`, lot par lot, et vérifi
 - `node .claude/skills/openfoodfacts-api/scripts/audit.mjs` sort en `✓`.
 - Les vérifications de `CLAUDE.md` passent : `fetch(`, `getUserMedia` et `BarcodeDetector` confinés, aucun chemin `/…` écrit en dur.
 - Aucun test n'appelle le réseau : le filet du lot 0 le garantit, et l'audit le vérifie.
-- **Vérification manuelle** (par l'humain, sur Chrome Android) : un produit réel est scanné, et son nom préremplit la fiche. `getUserMedia` exige HTTPS : teste sur le build déployé, pas sur `npm run dev --host` en HTTP. Sur Safari iOS, le formulaire manuel s'ouvre directement, sans demande d'autorisation de la caméra.
+- **Vérification manuelle sans caméra** (par l'humain, sur Chrome PC, `npm run dev`) : c'est la seule qui interroge le vrai Open Food Facts.
+  - Taper `3017620422003`, puis « Rechercher » : la fiche est préremplie avec « Nutella ».
+  - Taper `4006381333931` : « Pommes Würzsalz », par repli sur le nom non français.
+  - Taper `3760000000017` : message « produit inconnu », et formulaire manuel avec le code conservé.
+  - DevTools, onglet Network, réglage « Offline », puis `3017620422003` : formulaire manuel avec le code conservé, sans plantage.
+  - Taper `3017620422004` (mauvaise clé) : refusé avant toute requête.
+- **Vérification manuelle avec caméra** (plus tard, par l'humain, sur Chrome Android) : un produit réel est scanné, et son nom préremplit la fiche. `getUserMedia` exige HTTPS : teste sur le build déployé, pas sur `npm run dev --host` en HTTP. Sur Safari iOS, le formulaire manuel s'ouvre directement, sans demande d'autorisation de la caméra.
 
 Rends un résumé par lot : fichiers créés, tests ajoutés et résultats des commandes. Signale tout écart avec les ADR plutôt que de le contourner.

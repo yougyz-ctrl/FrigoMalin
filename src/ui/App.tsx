@@ -1,4 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import type { OpenFoodFactsClient } from '../data/openFoodFacts'
 import type { StockRepository } from '../data/stockRepository'
 import { freshnessOf, sortByUrgency } from '../domain/freshness'
 import type { StockItem, StorageLocation } from '../domain/types'
@@ -7,6 +8,7 @@ import { AddItemForm } from './components/AddItemForm'
 import { LocationFilter } from './components/LocationFilter'
 import { ProductCard } from './components/ProductCard'
 import { LOCATION_DISPLAY } from './locations'
+import type { Scanner } from './scanner'
 import './App.css'
 
 // Consommer, jeter et modifier arrivent avec les lots suivants (M3) : noop pour l'instant.
@@ -30,13 +32,17 @@ type AppProps = {
   stock: StockRepository
   /** Fabrique d'identifiant injectée par main.tsx : le domaine n'en génère pas (createStockItem). */
   newId: () => StockItem['id']
+  /** Client Open Food Facts injecté par main.tsx (ADR-0006 §1), comme le dépôt : remplaçable en test. */
+  products: OpenFoodFactsClient
+  /** Adaptateur de scan injecté par main.tsx (ADR-0007 §6) ; absent : pas de bouton « Scanner ». */
+  scanner?: Scanner
 }
 
 // add (Material Icons, Apache 2.0)
 const ADD_ICON_PATH = 'M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z'
 
 /** Écran Inventaire : aliments en stock, filtrés par emplacement, triés par urgence (M2). */
-function App({ stock, newId }: AppProps) {
+function App({ stock, newId, products, scanner }: AppProps) {
   const today = useToday()
   const [filter, setFilter] = useState<StorageLocation | undefined>(undefined)
   const [load, setLoad] = useState<Load>({ state: 'loading' })
@@ -153,7 +159,14 @@ function App({ stock, newId }: AppProps) {
       </div>
       {adding && (
         <div id={formId} className="app__form">
-          <AddItemForm today={today} newId={newId} onSubmit={handleAdd} onCancel={closeForm} />
+          <AddItemForm
+            today={today}
+            newId={newId}
+            products={products}
+            scanner={scanner}
+            onSubmit={handleAdd}
+            onCancel={closeForm}
+          />
         </div>
       )}
       <div className="app__filter">

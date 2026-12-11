@@ -3,7 +3,7 @@
 // les lectures partielles ; le même contrôle sert au code saisi au clavier avant
 // toute recherche Open Food Facts.
 
-// Noms des formats de BarcodeDetector retenus par l'ADR-0007 (option 1).
+// Noms des formats du détecteur natif retenus par l'ADR-0007 (option 1).
 export const GTIN_FORMATS = ['ean_13', 'ean_8', 'upc_a', 'upc_e'] as const;
 export type GtinFormat = (typeof GTIN_FORMATS)[number];
 

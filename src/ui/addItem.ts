@@ -13,9 +13,11 @@ export type AddItemValues = {
   /** Valeur d'un input type="date" : AAAA-MM-JJ ou ''. */
   expiresOn: IsoDate | ''
   dateKind: DateKind | ''
+  /** Code-barres scanné ou saisi ('' = aucun) ; nettoyé par le domaine. */
+  barcode: string
 }
 
-export type AddItemField = 'name' | 'quantity' | 'expiresOn' | 'dateKind'
+export type AddItemField = 'barcode' | 'name' | 'quantity' | 'expiresOn' | 'dateKind'
 
 /** Les champs vides deviennent absents ; une quantité vide devient NaN, que le domaine refuse. */
 export function toDraft(values: AddItemValues): StockItemDraft {
@@ -26,6 +28,7 @@ export function toDraft(values: AddItemValues): StockItemDraft {
     location: values.location,
     expiresOn: values.expiresOn === '' ? undefined : values.expiresOn,
     dateKind: values.dateKind === '' ? undefined : values.dateKind,
+    barcode: values.barcode.trim() === '' ? undefined : values.barcode,
   }
 }
 
